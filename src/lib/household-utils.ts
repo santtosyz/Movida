@@ -21,6 +21,7 @@ export function isMorivaBackup(value: unknown): value is {
   products?: Array<Record<string, unknown>>;
   budget?: number;
   monthly?: number;
+  maintenanceTasks?: Array<Record<string, unknown>>;
 } {
   if (!isRecord(value) || !("profile" in value) || !Array.isArray(value.items)) return false;
   if (value.profile !== null) {
@@ -38,10 +39,23 @@ export function isMorivaBackup(value: unknown): value is {
         typeof item.room !== "string" || typeof item.estimate !== "number" ||
         !Number.isFinite(item.estimate) || typeof item.bought !== "boolean") return false;
   }
+  for (const item of value.items) {
+    for (const key of ["category", "condition", "location", "notes", "purchaseDate", "warrantyUntil", "manualUrl", "invoiceUrl"]) {
+      if (item[key] !== undefined && typeof item[key] !== "string") return false;
+    }
+  }
   if (value.products !== undefined) {
     if (!Array.isArray(value.products) || value.products.length > 10000) return false;
     for (const item of value.products) {
       if (!isRecord(item) || typeof item.id !== "string" || typeof item.name !== "string") return false;
+      if (item.status !== undefined && typeof item.status !== "string") return false;
+      if (item.priceHistory !== undefined) {
+        if (!Array.isArray(item.priceHistory) || item.priceHistory.length > 500) return false;
+        for (const snapshot of item.priceHistory) {
+          if (!isRecord(snapshot) || typeof snapshot.price !== "number" || !Number.isFinite(snapshot.price) ||
+              typeof snapshot.checkedAt !== "string" || typeof snapshot.source !== "string") return false;
+        }
+      }
     }
   }
   if (value.roomDetails !== undefined) {
@@ -50,6 +64,18 @@ export function isMorivaBackup(value: unknown): value is {
       if (!isRecord(room) || typeof room.room !== "string") return false;
       for (const key of ["area", "length", "width", "ceilingHeight", "notes", "photoUrl"]) {
         if (room[key] !== undefined && typeof room[key] !== "string") return false;
+      }
+    }
+  }
+  if (value.maintenanceTasks !== undefined) {
+    if (!Array.isArray(value.maintenanceTasks) || value.maintenanceTasks.length > 2000) return false;
+    for (const task of value.maintenanceTasks) {
+      if (!isRecord(task) || typeof task.id !== "string" || typeof task.title !== "string" ||
+          typeof task.room !== "string" || typeof task.asset !== "string" || typeof task.dueDate !== "string" ||
+          typeof task.frequency !== "string" || typeof task.notes !== "string" || typeof task.done !== "boolean" ||
+          typeof task.createdAt !== "string") return false;
+      for (const key of ["completedAt", "lastCompletedAt"]) {
+        if (task[key] !== undefined && typeof task[key] !== "string") return false;
       }
     }
   }

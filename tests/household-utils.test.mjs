@@ -27,5 +27,7 @@ test("rejeita backup malformado ou excessivo", () => {
   assert.equal(isMorivaBackup({ profile: {}, items: [] }), false);
   assert.equal(isMorivaBackup({ profile: null, items: [{ id: "1", name: "Sofá" }] }), false);
   assert.equal(isMorivaBackup({ profile: null, items: [], roomDetails: "inválido" }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [], maintenanceTasks: [{ id: "1", title: "Limpar filtro", room: "Sala", asset: "", dueDate: "2026-12-20", frequency: "Mensal", notes: "", done: false, createdAt: "2026-12-10" }] }), true);
+  assert.equal(isMorivaBackup({ profile: null, items: [], maintenanceTasks: [{ id: "1", title: "Sem data" }] }), false);
   assert.equal(isMorivaBackup({ profile: null, items: [], products: "não é lista" }), false);
 });

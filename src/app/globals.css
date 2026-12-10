@@ -209,3 +209,25 @@ footer{color:#969080}
 .room-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .room-measures>div{display:grid;gap:5px;min-width:0}
 @media(max-width:460px){.room-measures{grid-template-columns:1fr}}
+
+/* Moriva 0.7 · manutenção e histórico de compras */
+.maintenance-form{display:grid;gap:9px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.maintenance-form label,.product-status-label{font-size:11px;font-weight:700;color:var(--muted)}
+.maintenance-form input,.maintenance-form select,.maintenance-form textarea,.product-status{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.maintenance-form textarea{min-height:64px;resize:vertical}
+.maintenance-list{margin-top:22px}
+.maintenance-list h3{font-family:Georgia,'Times New Roman',serif;font-size:19px}
+.maintenance-task{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-bottom:1px solid var(--line)}
+.maintenance-task-body{display:grid;gap:4px;flex:1;min-width:0}
+.maintenance-task-body b{font-size:13px}
+.maintenance-task-body small,.maintenance-task-body p{font-size:11px;color:var(--muted);margin:0}
+.task-date,.task-today,.task-overdue{font-size:11px;font-weight:700}
+.task-date{color:var(--muted)}.task-today{color:#a66a2b}.task-overdue{color:#b84d4d}
+.maintenance-completed{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.maintenance-completed summary{font-size:12px;font-weight:700;cursor:pointer}
+.completed-task{opacity:.75}
+.product-status-label{display:block;margin-top:8px}
+.product-status{max-width:220px}
+.price-history-button{align-self:flex-start;margin-top:5px}
+.product-info>small{display:block}
+.shell[data-theme="dark"] .maintenance-form input,.shell[data-theme="dark"] .maintenance-form select,.shell[data-theme="dark"] .maintenance-form textarea,.shell[data-theme="dark"] .product-status{background:#202a27;color:var(--ink);border-color:var(--line)}
