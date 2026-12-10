@@ -82,7 +82,8 @@ export async function POST(request: NextRequest) {
         reasoning: { effort: 'none' },
         instructions,
         input: serialized,
-        max_output_tokens: 1200
+        max_output_tokens: 1200,
+        store: false
       }),
       signal: AbortSignal.timeout(25000),
       cache: 'no-store'
