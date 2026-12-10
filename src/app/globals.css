@@ -234,3 +234,23 @@ footer{color:#969080}
 
 .item-reference-links{display:flex;gap:12px;flex-wrap:wrap}
 .item-reference-links a{font-size:11px;font-weight:700;color:var(--accent)}
+
+/* Moriva 0.8 · assistente proativo */
+.assistant-privacy{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:14px 0}
+.assistant-privacy>span{font-size:20px}
+.assistant-privacy p{display:grid;gap:4px;margin:0}
+.assistant-privacy b{font-size:12px}
+.assistant-privacy small{font-size:11px;color:var(--muted);line-height:1.5}
+.assistant-recommendations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.assistant-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--paper);min-width:0}
+.assistant-card-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--paper))}
+.assistant-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%}
+.assistant-card-top>div{display:grid;gap:6px}
+.assistant-card-top b{font-size:13px}
+.assistant-card-top small{font-size:11px;color:var(--muted);line-height:1.5}
+.assistant-card-top strong{display:grid;place-items:center;min-width:29px;height:29px;padding:0 6px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:12px}
+.assistant-create-task{font-size:11px}
+.assistant-note{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.assistant-note b{font-size:12px}
+.assistant-note p{font-size:11px;color:var(--muted);line-height:1.6}
+@media(max-width:650px){.assistant-recommendations{grid-template-columns:1fr}}
