@@ -84,3 +84,18 @@ export function isMorivaBackup(value: unknown): value is {
   }
   return true;
 }
+
+export function nextMaintenanceDate(dueDate: string, frequency: string): string | null {
+  const months = frequency === "Mensal" ? 1 :
+    frequency === "Trimestral" ? 3 :
+    frequency === "Semestral" ? 6 :
+    frequency === "Anual" ? 12 : 0;
+  if (!months || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return null;
+  const [year, month, day] = dueDate.split("-").map(Number);
+  const targetMonth = month - 1 + months;
+  const targetYear = year + Math.floor(targetMonth / 12);
+  const normalizedMonth = targetMonth % 12;
+  const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+  const date = new Date(targetYear, normalizedMonth, Math.min(day, lastDay));
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
