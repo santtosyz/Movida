@@ -1,4 +1,4 @@
-# Moriva 0.4 — assistente pessoal do lar
+# Moriva 0.5 — assistente pessoal do lar
 
 Aplicação privada para planejar a casa, manter um inventário doméstico detalhado, organizar compras e acompanhar orçamento. O projeto é pessoal, sem proposta comercial.
 
@@ -45,6 +45,7 @@ A tabela `public.moriva_user_data` deve permanecer com RLS habilitado e polític
 - Output Directory: deixe o padrão automático do Next.js.
 
 ## Funcionalidades atuais
+- Catálogo doméstico ampliado com centenas de itens pequenos, consumíveis, reposições e manutenção; veja `docs/MORIVA_0.5_CATALOGO.md`.
 - Cadastro, login, recuperação de senha e logout.
 - Questionário da residência e inventário por ambiente.
 - Catálogo ampliado de utensílios, móveis, limpeza, lavanderia, cama/banho, ferramentas e segurança.
