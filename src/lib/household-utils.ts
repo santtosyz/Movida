@@ -21,7 +21,7 @@ export function isMorivaBackup(value: unknown): value is {
   products?: Array<Record<string, unknown>>;
   budget?: number;
   monthly?: number;
-  maintenanceTasks?: Array<Record<string, unknown>>;
+  maintenanceTasks?: Array<{ id:string; title:string; room:string; asset:string; dueDate:string; frequency:string; notes:string; done:boolean; createdAt:string; completedAt?:string; lastCompletedAt?:string }>; 
 } {
   if (!isRecord(value) || !("profile" in value) || !Array.isArray(value.items)) return false;
   if (value.profile !== null) {
