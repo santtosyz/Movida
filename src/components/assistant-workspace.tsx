@@ -59,7 +59,7 @@ export default function AssistantWorkspace({ items, tasks, products, pantryItems
 
   return <section className="panel assistant-workspace">
     <div className="section-title"><div><p className="eyebrow">ANÁLISE PROATIVA</p><h2>Assistente da casa</h2></div><span>Atualizado agora</span></div>
-    <div className="assistant-privacy"><span>🔒</span><p><b>Análise local e privada</b><small>As recomendações usam os dados já salvos no Moriva. Nesta versão, nenhuma informação é enviada a serviços externos.</small></p></div>
+    <div className="assistant-privacy"><span>🔒</span><p><b>Análise local e privada</b><small>As recomendações automáticas são locais. A análise generativa só envia um resumo à OpenAI depois do seu consentimento explícito.</small></p></div>
     <p className="muted">O assistente observa inventário, manutenção, garantias, compras e orçamento para destacar o que merece sua atenção. Você decide o que fazer.</p>
     <div className="assistant-ai-panel">
       <div><b>Análise generativa opcional</b><p>Ao autorizar e clicar, o Moriva envia à OpenAI apenas um resumo da residência, sem links de documentos, notas livres ou dados de conta. A resposta não executa ações nem altera seu inventário.</p></div>
