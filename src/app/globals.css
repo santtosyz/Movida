@@ -306,3 +306,5 @@ footer{color:#969080}
 .assistant-ai-answer{padding:12px;border-radius:9px;border:1px solid var(--line);background:var(--paper)}
 .assistant-ai-answer b{font-size:12px}
 .assistant-ai-answer p{font-size:12px;line-height:1.65;white-space:pre-wrap;margin:8px 0 0;color:var(--ink)}
+
+.assistant-ai-setup{font-size:10px;line-height:1.5;color:var(--muted)}
