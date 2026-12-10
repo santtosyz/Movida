@@ -16,6 +16,10 @@ type Props = {
   onNavigate: (tab:string) => void;
   onCreateWarrantyTasks: () => void;
   message?: string;
+  aiAnswer:string;
+  aiError:string;
+  aiLoading:boolean;
+  onAskAi:()=>void;
 };
 
 function todayLocal() {
@@ -28,7 +32,8 @@ function addDays(date:string, days:number) {
   return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 }
 
-export default function AssistantWorkspace({ items, tasks, products, pantryItems, expenses, budget, pendingValue, onNavigate, onCreateWarrantyTasks, message }:Props) {
+export default function AssistantWorkspace({ items, tasks, products, pantryItems, expenses, budget, pendingValue, onNavigate, onCreateWarrantyTasks, message, aiAnswer, aiError, aiLoading, onAskAi }:Props) {
+  const [consent,setConsent] = useState(false);
   const today = todayLocal();
   const warrantyLimit = addDays(today, 30);
   const warrantyStart = addDays(today, -30);
@@ -54,6 +59,13 @@ export default function AssistantWorkspace({ items, tasks, products, pantryItems
     <div className="section-title"><div><p className="eyebrow">ANÁLISE PROATIVA</p><h2>Assistente da casa</h2></div><span>Atualizado agora</span></div>
     <div className="assistant-privacy"><span>🔒</span><p><b>Análise local e privada</b><small>As recomendações usam os dados já salvos no Moriva. Nesta versão, nenhuma informação é enviada a serviços externos.</small></p></div>
     <p className="muted">O assistente observa inventário, manutenção, garantias, compras e orçamento para destacar o que merece sua atenção. Você decide o que fazer.</p>
+    <div className="assistant-ai-panel">
+      <div><b>Análise generativa opcional</b><p>Ao autorizar e clicar, o Moriva envia à OpenAI apenas um resumo da residência, sem links de documentos, notas livres ou dados de conta. A resposta não executa ações nem altera seu inventário.</p></div>
+      <label className="assistant-consent"><input type="checkbox" onChange={(event)=>setConsent(event.target.checked)}/> Concordo em enviar esse resumo à OpenAI para esta análise.</label>
+      <button className="primary" type="button" onClick={onAskAi} disabled={!consent||aiLoading}>{aiLoading?'Analisando...':'Analisar com IA'}</button>
+      {aiError&&<p className="notice">{aiError}</p>}
+      {aiAnswer&&<div className="assistant-ai-answer"><b>Análise da IA</b><p>{aiAnswer}</p></div>}
+    </div>
     <div className="assistant-recommendations">
       {recommendations.map((item) => <article className={item.active?'assistant-card assistant-card-active':'assistant-card'} key={item.id}>
         <div className="assistant-card-top"><div><b>{item.title}</b><small>{item.detail}</small></div><strong>{item.count}</strong></div>
