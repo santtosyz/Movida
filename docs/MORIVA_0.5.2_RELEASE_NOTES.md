@@ -13,6 +13,7 @@
 - A importação de backup valida a estrutura e pede confirmação antes de substituir dados existentes.
 - Preços em formato brasileiro são interpretados corretamente, inclusive valores como R$ 1.299,90.
 - A extração de produtos aceita apenas URLs HTTPS das lojas permitidas, limita o tamanho do HTML e valida imagens externas HTTPS.
+- O PostCSS transitivo do Next é fixado em 8.5.34 por override restrito à dependência Next, corrigindo o alerta de dependência vulnerável sem forçar um salto de versão principal.
 - Versão atualizada no aplicativo e no pacote.
 
 ## Segurança e compatibilidade
