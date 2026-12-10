@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { parseBrazilianCurrency } from '@/lib/household-utils';
 
 export type HouseholdExpense = {
@@ -36,6 +36,12 @@ export default function BudgetWorkspace({budget,monthly,pendingValue,expenses,ro
   const [date,setDate]=useState(localDate());
   const [kind,setKind]=useState<'Planejado'|'Realizado'>('Realizado');
   const [error,setError]=useState('');
+  const [budgetText,setBudgetText]=useState(budget?budget.toLocaleString('pt-BR'):'');
+  const [monthlyText,setMonthlyText]=useState(monthly?monthly.toLocaleString('pt-BR'):'');
+  useEffect(()=>setBudgetText(budget?budget.toLocaleString('pt-BR'):''),[budget]);
+  useEffect(()=>setMonthlyText(monthly?monthly.toLocaleString('pt-BR'):''),[monthly]);
+  function commitBudget(){const value=parseBrazilianCurrency(budgetText);if(value===null){setError('Informe um orçamento válido em reais.');return}onBudgetChange(value);setError('')}
+  function commitMonthly(){const value=parseBrazilianCurrency(monthlyText);if(value===null){setError('Informe uma meta mensal válida em reais.');return}onMonthlyChange(value);setError('')}
   const planned=expenses.filter(x=>x.kind==='Planejado').reduce((sum,x)=>sum+x.amount,0);
   const actual=expenses.filter(x=>x.kind==='Realizado').reduce((sum,x)=>sum+x.amount,0);
   const remaining=budget-actual;
@@ -51,8 +57,8 @@ export default function BudgetWorkspace({budget,monthly,pendingValue,expenses,ro
   return <section className="panel budget-workspace">
     <p className="eyebrow">CONTROLE FINANCEIRO DA CASA</p><h2>Orçamento doméstico</h2>
     <div className="two budget-targets">
-      <div><label>Orçamento total (R$)</label><input type="number" min="0" value={budget||''} onChange={e=>onBudgetChange(Number(e.target.value))} placeholder="Quanto pretende investir?"/></div>
-      <div><label>Meta de reserva mensal (R$)</label><input type="number" min="0" value={monthly||''} onChange={e=>onMonthlyChange(Number(e.target.value))} placeholder="Valor mensal"/></div>
+      <div><label>Orçamento total (R$)</label><input type="text" inputMode="decimal" value={budgetText} onChange={e=>setBudgetText(e.target.value)} onBlur={commitBudget} placeholder="Ex.: 12.500,00"/></div>
+      <div><label>Meta de reserva mensal (R$)</label><input type="text" inputMode="decimal" value={monthlyText} onChange={e=>setMonthlyText(e.target.value)} onBlur={commitMonthly} placeholder="Ex.: 500,00"/></div>
     </div>
     <div className="budget-summary">
       <div><small>Estimativa pendente do inventário</small><b>{brl(pendingValue)}</b></div>
