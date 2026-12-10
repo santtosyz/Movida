@@ -46,12 +46,20 @@ export function isMorivaBackup(value: unknown): value is {
     for (const key of ["category", "condition", "location", "notes", "purchaseDate", "warrantyUntil", "manualUrl", "invoiceUrl"]) {
       if (item[key] !== undefined && typeof item[key] !== "string") return false;
     }
+    for (const key of ["manualUrl", "invoiceUrl"]) {
+      if (typeof item[key] === "string" && item[key] !== "" && !item[key].startsWith("https://")) return false;
+    }
   }
   if (value.products !== undefined) {
     if (!Array.isArray(value.products) || value.products.length > 10000) return false;
     for (const item of value.products) {
       if (!isRecord(item) || typeof item.id !== "string" || typeof item.name !== "string") return false;
       if (item.status !== undefined && typeof item.status !== "string") return false;
+      for (const key of ["link", "image"]) {
+        if (item[key] !== undefined && typeof item[key] !== "string") return false;
+        if (typeof item[key] === "string" && item[key] !== "" && !item[key].startsWith("https://")) return false;
+      }
+      if (item.price !== undefined && (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0)) return false;
       if (item.priceHistory !== undefined) {
         if (!Array.isArray(item.priceHistory) || item.priceHistory.length > 500) return false;
         for (const snapshot of item.priceHistory) {
@@ -68,6 +76,7 @@ export function isMorivaBackup(value: unknown): value is {
       for (const key of ["area", "length", "width", "ceilingHeight", "notes", "photoUrl"]) {
         if (room[key] !== undefined && typeof room[key] !== "string") return false;
       }
+      if (typeof room.photoUrl === "string" && room.photoUrl !== "" && !room.photoUrl.startsWith("https://")) return false;
     }
   }
   if (value.maintenanceTasks !== undefined) {
