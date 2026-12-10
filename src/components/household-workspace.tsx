@@ -20,6 +20,10 @@ type HouseholdItem = {
   condition?: string;
   location?: string;
   notes?: string;
+  purchaseDate?: string;
+  warrantyUntil?: string;
+  manualUrl?: string;
+  invoiceUrl?: string;
 };
 
 type Props = {
@@ -104,6 +108,18 @@ export default function HouseholdWorkspace({ rooms, roomDetails, items, onRoomCh
           <input value={item.location || ''} onChange={(event) => onItemChange(item.id, { location: event.target.value })} placeholder="Ex.: armário superior, gaveta da direita..."/>
           <label>Observações</label>
           <textarea value={item.notes || ''} onChange={(event) => onItemChange(item.id, { notes: event.target.value })} placeholder="Marca, modelo, medidas, cuidados..."/>
+          <div className="two">
+            <div><label>Data da compra</label><input type="date" value={item.purchaseDate || ''} onChange={(event) => onItemChange(item.id, { purchaseDate: event.target.value })}/></div>
+            <div><label>Garantia até</label><input type="date" value={item.warrantyUntil || ''} onChange={(event) => onItemChange(item.id, { warrantyUntil: event.target.value })}/></div>
+          </div>
+          <label>Manual do fabricante (URL HTTPS)</label>
+          <input value={item.manualUrl || ''} onChange={(event) => onItemChange(item.id, { manualUrl: event.target.value })} placeholder="https://..."/>
+          <label>Nota fiscal ou comprovante (URL HTTPS)</label>
+          <input value={item.invoiceUrl || ''} onChange={(event) => onItemChange(item.id, { invoiceUrl: event.target.value })} placeholder="https://..."/>
+          <div className="item-reference-links">
+            {item.manualUrl?.startsWith('https://') && <a href={item.manualUrl} target="_blank" rel="noreferrer">Abrir manual</a>}
+            {item.invoiceUrl?.startsWith('https://') && <a href={item.invoiceUrl} target="_blank" rel="noreferrer">Abrir comprovante</a>}
+          </div>
         </div>
       </details>)}
       {!visibleItems.length && <p className="empty">Nenhum item neste ambiente ainda.</p>}
