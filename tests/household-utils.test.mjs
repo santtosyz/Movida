@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isMorivaBackup, parseBrazilianCurrency } from "../src/lib/household-utils.ts";
+
+test("interpreta preços no padrão brasileiro", () => {
+  assert.equal(parseBrazilianCurrency("R$ 1.299,90"), 1299.9);
+  assert.equal(parseBrazilianCurrency("1.299"), 1299);
+  assert.equal(parseBrazilianCurrency("99,90"), 99.9);
+  assert.equal(parseBrazilianCurrency(45.5), 45.5);
+});
+
+test("rejeita valores monetários inválidos", () => {
+  assert.equal(parseBrazilianCurrency(""), null);
+  assert.equal(parseBrazilianCurrency("preço indisponível"), null);
+  assert.equal(parseBrazilianCurrency("-10"), null);
+});
+
+test("aceita backup Moriva básico e legado", () => {
+  assert.equal(isMorivaBackup({ profile: null, items: [] }), true);
+  assert.equal(isMorivaBackup({ profile: { living: "Sozinho(a)", type: "Casa", roomCount: 2, rooms: ["Sala"], furniture: [], utensils: [] }, items: [], products: [], budget: 0, monthly: 0 }), true);
+});
+
+test("rejeita backup malformado ou excessivo", () => {
+  assert.equal(isMorivaBackup(null), false);
+  assert.equal(isMorivaBackup({ items: [] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [null] }), false);
+  assert.equal(isMorivaBackup({ profile: {}, items: [] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [{ id: "1", name: "Sofá" }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [], products: "não é lista" }), false);
+});
