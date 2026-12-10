@@ -21,7 +21,7 @@ Acesse http://localhost:3000.
 ## Variáveis de ambiente
 Configure no ambiente local e na Vercel:
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (recomendado) ou `NEXT_PUBLIC_SUPABASE_ANON_KEY` (compatibilidade com integrações antigas)
 
 Use somente a chave publicável (`sb_publishable_...`) no navegador. **Nunca** coloque `service_role`, secret keys ou credenciais administrativas em variáveis `NEXT_PUBLIC_*` ou no código do cliente.
 
