@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   }
 
   const authorization = request.headers.get('authorization') || '';
-  const accessToken = authorization.replace(/^Bearer\\s+/i, '').trim();
+  const accessToken = authorization.replace(/^Bearer\s+/i, '').trim();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!accessToken || !supabaseUrl || !supabaseKey) {
