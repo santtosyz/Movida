@@ -5,6 +5,8 @@ const allowed = [
   'mercadolivre.com.br','mercadolivre.com','magazineluiza.com.br','magalu.com.br','magalu.com',
   'mobly.com.br','aliexpress.com','aliexpress.us'
 ];
+const MAX_HTML_BYTES = 1_500_000;
+
 function allowedHost(host:string){return allowed.some(domain=>host===domain||host.endsWith('.'+domain))}
 function meta(html:string, keys:string[]){
   for(const key of keys){
@@ -18,25 +20,67 @@ function meta(html:string, keys:string[]){
   return '';
 }
 function decode(s:string){return s.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))}
-function safeUrl(raw:string){const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||!allowedHost(u.hostname)||u.username||u.password)throw new Error('Use um link de Mercado Livre, Amazon, Shopee, Magazine Luiza, Mobly ou AliExpress.');return u}
-export async function POST(req:NextRequest){
- try{
-  const body=await req.json();if(typeof body.url!=='string'||body.url.length>2048)return NextResponse.json({error:'Link inválido.'},{status:400});
-  let current=safeUrl(body.url.trim());let response:Response|undefined;
-  for(let i=0;i<6;i++){
-   response=await fetch(current.toString(),{redirect:'manual',signal:AbortSignal.timeout(9000),headers:{'User-Agent':'Mozilla/5.0 (compatible; MorivaProductPreview/1.0)','Accept':'text/html,application/xhtml+xml'}});
-   if([301,302,303,307,308].includes(response.status)){
-    const location=response.headers.get('location');if(!location)break;current=safeUrl(new URL(location,current).toString());continue;
-   }break;
+function safeUrl(raw:string){const u=new URL(raw);if(u.protocol!=='https:'||!allowedHost(u.hostname)||u.username||u.password)throw new Error('Use um link HTTPS de Mercado Livre, Amazon, Shopee, Magazine Luiza, Mobly ou AliExpress.');return u}
+function parsePrice(raw:string):number|null{
+  const cleaned=raw.replace(/[^0-9,.-]/g,'');
+  if(!cleaned||!/[0-9]/.test(cleaned))return null;
+  let normalized=cleaned;
+  if(normalized.includes(','))normalized=normalized.replace(/\./g,'').replace(',','.');
+  else{
+    const parts=normalized.split('.');
+    if(parts.length>2||(parts.length===2&&parts[1].length===3))normalized=parts.join('');
   }
-  if(!response||!response.ok)return NextResponse.json({error:'A loja não permitiu a leitura automática deste link. Você pode preencher os dados manualmente.'},{status:422});
-  const html=(await response.text()).slice(0,1500000);
-  const title=meta(html,['og:title','twitter:title'])||decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').trim();
-  const description=meta(html,['og:description','description','twitter:description']);
-  const imageRaw=meta(html,['og:image','twitter:image']);
-  const image=imageRaw?new URL(imageRaw,current).toString():'';
-  const rawPrice=meta(html,['product:price:amount','og:price:amount','price']);
-  const priceMatch=rawPrice.replace(',','.').match(/[0-9]+(?:\.[0-9]{1,2})?/);
-  return NextResponse.json({title:title.slice(0,240),description:description.slice(0,600),image,price:priceMatch?Number(priceMatch[0]):null,source:current.hostname});
- }catch(e){const message=e instanceof Error?e.message:'Não foi possível analisar o link.';return NextResponse.json({error:message.includes('Invalid URL')?'Link inválido.':message},{status:422})}
+  const value=Number(normalized);
+  return Number.isFinite(value)&&value>=0?value:null;
+}
+async function readLimited(response:Response):Promise<string>{
+  const reader=response.body?.getReader();
+  if(!reader)return '';
+  const chunks:Uint8Array[]=[];
+  let total=0;
+  while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    total+=value.byteLength;
+    if(total>MAX_HTML_BYTES){await reader.cancel();throw new Error('A página da loja é grande demais para análise automática.');}
+    chunks.push(value);
+  }
+  const bytes=new Uint8Array(total);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  return new TextDecoder().decode(bytes);
+}
+export async function POST(req:NextRequest){
+  try{
+    const body=await req.json();
+    if(typeof body.url!=='string'||body.url.length>2048)return NextResponse.json({error:'Link inválido.'},{status:400});
+    let current=safeUrl(body.url.trim());
+    let response:Response|undefined;
+    for(let i=0;i<6;i++){
+      response=await fetch(current.toString(),{redirect:'manual',signal:AbortSignal.timeout(9000),headers:{'User-Agent':'Mozilla/5.0 (compatible; MorivaProductPreview/1.0)','Accept':'text/html,application/xhtml+xml'}});
+      if([301,302,303,307,308].includes(response.status)){
+        const location=response.headers.get('location');
+        if(!location)break;
+        current=safeUrl(new URL(location,current).toString());
+        continue;
+      }
+      break;
+    }
+    if(!response||!response.ok)return NextResponse.json({error:'A loja não permitiu a leitura automática deste link. Você pode preencher os dados manualmente.'},{status:422});
+    const contentType=response.headers.get('content-type')||'';
+    if(!contentType.includes('text/html')&&!contentType.includes('application/xhtml+xml'))return NextResponse.json({error:'A página não retornou conteúdo HTML compatível.'},{status:422});
+    const declaredLength=Number(response.headers.get('content-length')||0);
+    if(declaredLength>MAX_HTML_BYTES)return NextResponse.json({error:'A página da loja é grande demais para análise automática.'},{status:413});
+    const html=await readLimited(response);
+    const title=meta(html,['og:title','twitter:title'])||decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').trim();
+    const description=meta(html,['og:description','description','twitter:description']);
+    const imageRaw=meta(html,['og:image','twitter:image']);
+    let image='';
+    if(imageRaw){try{const parsedImage=new URL(imageRaw,current);if(parsedImage.protocol==='https:')image=parsedImage.toString()}catch{}}
+    const rawPrice=meta(html,['product:price:amount','og:price:amount','price']);
+    return NextResponse.json({title:title.slice(0,240),description:description.slice(0,600),image,price:parsePrice(rawPrice),source:current.hostname});
+  }catch(e){
+    const message=e instanceof Error?e.message:'Não foi possível analisar o link.';
+    return NextResponse.json({error:message.includes('Invalid URL')?'Link inválido.':message},{status:422});
+  }
 }
