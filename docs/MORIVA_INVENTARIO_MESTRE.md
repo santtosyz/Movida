@@ -15,3 +15,6 @@ A aplicação usa a tabela moriva_user_data. O projeto Supabase conectado já po
 - Testes de celular e desktop.
 
 A extração de links existente depende do endpoint /api/product-preview e pode ser bloqueada por algumas lojas. Não há garantia de extração universal. O assistente generativo ainda requer integração própria.
+
+
+O catálogo foi deduplicado para evitar que um mesmo item apareça duas vezes no checklist. Os utensílios podem ser filtrados por busca no questionário; a lista também aceita itens personalizados e ambientes adicionais como Despensa, Ferramentas e Pet e crianças.
