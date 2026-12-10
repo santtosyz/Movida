@@ -231,3 +231,6 @@ footer{color:#969080}
 .price-history-button{align-self:flex-start;margin-top:5px}
 .product-info>small{display:block}
 .shell[data-theme="dark"] .maintenance-form input,.shell[data-theme="dark"] .maintenance-form select,.shell[data-theme="dark"] .maintenance-form textarea,.shell[data-theme="dark"] .product-status{background:#202a27;color:var(--ink);border-color:var(--line)}
+
+.item-reference-links{display:flex;gap:12px;flex-wrap:wrap}
+.item-reference-links a{font-size:11px;font-weight:700;color:var(--accent)}
