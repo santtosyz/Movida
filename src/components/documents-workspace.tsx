@@ -34,8 +34,9 @@ export default function DocumentsWorkspace({documents,rooms,items,onAdd,onDelete
   function submit(event:React.FormEvent){
     event.preventDefault();
     if(!title.trim())return;
-    try{const parsed=new URL(url);if(parsed.protocol!=='https:')throw new Error('Use um endereço HTTPS para manter o link seguro.')}catch(e){setError(e instanceof Error?e.message:'Informe um link válido.');return}
-    onAdd({title:title.trim(),category,room,relatedItemId,url,notes:notes.trim()});
+    let safeUrl='';
+    try{const parsed=new URL(url.trim());if(parsed.protocol!=='https:')throw new Error('Use um endereço HTTPS para manter o link seguro.');safeUrl=parsed.toString()}catch(e){setError(e instanceof Error?e.message:'Informe um link válido.');return}
+    onAdd({title:title.trim(),category,room,relatedItemId,url:safeUrl,notes:notes.trim()});
     setTitle('');setUrl('');setNotes('');setRelatedItemId('');setError('');
   }
 
