@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type HouseholdItem = { id:string; name:string; room:string; bought:boolean; priority:string; warrantyUntil?:string };
 type HouseholdTask = { id:string; title:string; room:string; dueDate:string; done:boolean };
@@ -36,6 +36,7 @@ function addDays(date:string, days:number) {
 
 export default function AssistantWorkspace({ items, tasks, products, pantryItems, expenses, budget, pendingValue, onNavigate, onCreateWarrantyTasks, message, aiAnswer, aiError, aiLoading, onAskAi }:Props) {
   const [consent,setConsent] = useState(false);
+  useEffect(()=>{if(!aiLoading)setConsent(false)},[aiLoading]);
   const today = todayLocal();
   const warrantyLimit = addDays(today, 30);
   const warrantyStart = addDays(today, -30);
