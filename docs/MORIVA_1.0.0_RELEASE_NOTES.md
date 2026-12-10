@@ -11,6 +11,8 @@
 - Central de compras com status e histórico manual de preços.
 - Manutenção recorrente, prazos, equipamentos, garantias e referências de manuais/comprovantes.
 - Assistente proativo com recomendações locais e privadas.
+- Análise generativa opcional via OpenAI Responses API, protegida por sessão Supabase validada no servidor.
+- Consentimento explícito antes de enviar um resumo limitado da residência; não são enviados links documentais, notas livres ou dados de conta.
 - Despensa com estoque mínimo e validade.
 - Documentos domésticos organizados por tipo, ambiente e item, com links HTTPS.
 - Orçamento com despesas planejadas e realizadas.
@@ -22,7 +24,8 @@
 ## Privacidade e limites
 
 - O aplicativo continua privado e orientado a uma única residência por conta.
-- A análise proativa é baseada em regras locais. IA generativa não está conectada nesta versão.
+- A análise proativa por regras funciona localmente. A análise generativa opcional exige OPENAI_API_KEY configurada no servidor Vercel e uma conta de API OpenAI com faturamento próprio.
+- O modelo padrão da análise generativa é gpt-6-luna, podendo ser alterado pela variável MORIVA_AI_MODEL. A chave nunca é exposta ao navegador.
 - O service worker não oferece edição offline nem cache de dados domésticos. A conexão continua necessária para autenticar, carregar e sincronizar a residência.
 - Documentos são referências HTTPS; upload direto para Storage privado ainda requer bucket e políticas próprias.
 - Notificações push e sincronização com calendário não estão ativadas.
