@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 type HouseholdItem = { id:string; name:string; room:string; bought:boolean; priority:string; warrantyUntil?:string };
 type HouseholdTask = { id:string; title:string; room:string; dueDate:string; done:boolean };
 type HouseholdProduct = { id:string; name:string; status?:string };
