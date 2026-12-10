@@ -18,3 +18,5 @@ A extração de links existente depende do endpoint /api/product-preview e pode 
 
 
 O catálogo foi deduplicado para evitar que um mesmo item apareça duas vezes no checklist. Os utensílios podem ser filtrados por busca no questionário; a lista também aceita itens personalizados e ambientes adicionais como Despensa, Ferramentas e Pet e crianças.
+
+O backup pode ser restaurado pela área Meu perfil. A importação valida a estrutura do arquivo antes de substituir o planejamento atual.
