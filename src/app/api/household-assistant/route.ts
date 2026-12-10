@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -24,6 +25,21 @@ export async function POST(request: NextRequest) {
       { error: 'IA generativa ainda não está ativada. Configure OPENAI_API_KEY nas variáveis de ambiente da Vercel e publique novamente.' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } }
     );
+  }
+
+  const authorization = request.headers.get('authorization') || '';
+  const accessToken = authorization.replace(/^Bearer\\s+/i, '').trim();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!accessToken || !supabaseUrl || !supabaseKey) {
+    return NextResponse.json({ error: 'Entre na sua conta Moriva para usar a análise com IA.' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const authClient = createClient(supabaseUrl, supabaseKey, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
+  });
+  const { data: authData, error: authError } = await authClient.auth.getUser(accessToken);
+  if (authError || !authData.user) {
+    return NextResponse.json({ error: 'Sua sessão não pôde ser validada. Entre novamente e tente outra vez.' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   }
 
   try {
