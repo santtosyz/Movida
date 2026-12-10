@@ -36,7 +36,9 @@ function addDays(date:string, days:number) {
 
 export default function AssistantWorkspace({ items, tasks, products, pantryItems, expenses, budget, pendingValue, onNavigate, onCreateWarrantyTasks, message, aiAnswer, aiError, aiLoading, onAskAi }:Props) {
   const [consent,setConsent] = useState(false);
+  const [aiConfigured,setAiConfigured] = useState<boolean|null>(null);
   useEffect(()=>{if(!aiLoading)setConsent(false)},[aiLoading]);
+  useEffect(()=>{fetch('/api/household-assistant').then(response=>response.json()).then(result=>setAiConfigured(Boolean(result.configured))).catch(()=>setAiConfigured(false))},[]);
   const today = todayLocal();
   const warrantyLimit = addDays(today, 30);
   const warrantyStart = addDays(today, -30);
@@ -64,8 +66,9 @@ export default function AssistantWorkspace({ items, tasks, products, pantryItems
     <p className="muted">O assistente observa inventário, manutenção, garantias, compras e orçamento para destacar o que merece sua atenção. Você decide o que fazer.</p>
     <div className="assistant-ai-panel">
       <div><b>Análise generativa opcional</b><p>Ao autorizar e clicar, o Moriva envia à OpenAI apenas um resumo da residência, sem links de documentos, notas livres ou dados de conta. A resposta não executa ações nem altera seu inventário.</p></div>
-      <label className="assistant-consent"><input type="checkbox" onChange={(event)=>setConsent(event.target.checked)}/> Concordo em enviar esse resumo à OpenAI para esta análise.</label>
-      <button className="primary" type="button" onClick={onAskAi} disabled={!consent||aiLoading}>{aiLoading?'Analisando...':'Analisar com IA'}</button>
+      {!aiConfigured&&<small className="assistant-ai-setup">Para ativar, adicione OPENAI_API_KEY nas variáveis de ambiente da Vercel e publique novamente. A chave não deve usar o prefixo NEXT_PUBLIC_.</small>}
+      <label className="assistant-consent"><input type="checkbox" checked={consent} onChange={(event)=>setConsent(event.target.checked)} disabled={!aiConfigured}/> Concordo em enviar esse resumo à OpenAI para esta análise.</label>
+      <button className="primary" type="button" onClick={onAskAi} disabled={!consent||aiLoading||!aiConfigured}>{aiLoading?'Analisando...':'Analisar com IA'}</button>
       {aiError&&<p className="notice">{aiError}</p>}
       {aiAnswer&&<div className="assistant-ai-answer"><b>Análise da IA</b><p>{aiAnswer}</p></div>}
     </div>
