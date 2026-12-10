@@ -162,3 +162,19 @@ body{background:#f4f1e9;color:var(--ink);font-family:var(--font-body,'DM Sans'),
 .budget-summary div{background:#f2efe6;border-color:#e8e1d4;border-radius:10px}
 footer{color:#969080}
 @media(max-width:720px){.shell{padding:0 16px}.top{height:68px}.hero{padding-top:28px}.hero h1{font-size:34px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nav button{min-height:42px}.panel{padding:17px}.stats article{padding:15px}.choices{gap:8px}}
+
+
+/* Moriva 0.5.1 · filtros funcionais do inventário */
+.inventory-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 15px;padding:10px 0;border-bottom:1px solid var(--line)}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.filter-pills button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700}
+.filter-pills button.selected{background:var(--forest);border-color:var(--forest);color:#fff}
+.inventory-filters select{min-width:170px;max-width:100%;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:9px 11px;font-size:11px}
+.filter-count{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600}
+.empty-filter{display:grid;justify-items:center;gap:8px;padding:34px 16px;text-align:center;color:var(--muted)}
+.empty-filter strong{color:var(--ink);font-size:14px}
+.empty-filter span{font-size:12px}
+.empty-filter button{margin-top:5px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--forest);padding:9px 13px;font-size:11px;font-weight:700}
+.shell[data-theme="dark"] .inventory-filters select,.shell[data-theme="dark"] .filter-pills button,.shell[data-theme="dark"] .empty-filter button{background:#202a27;color:var(--ink);border-color:var(--line)}
+.shell[data-theme="dark"] .filter-pills button.selected{background:var(--green);color:#14201a;border-color:var(--green)}
+@media(max-width:560px){.inventory-filters{align-items:stretch}.inventory-filters .filter-pills{width:100%}.inventory-filters select{width:100%;max-width:none}.filter-count{margin-left:0;width:100%}}
