@@ -47,7 +47,7 @@ export default function AssistantWorkspace({ items, tasks, products, pantryItems
   const lowStock = pantryItems.filter((item) => item.quantity <= item.minQuantity);
   const expiredStock = pantryItems.filter((item) => !!item.expiresAt && item.expiresAt < today);
   const actualExpenses = expenses.filter((expense) => expense.kind === 'Realizado').reduce((sum, expense) => sum + expense.amount, 0);
-  const overBudget = budget > 0 && (pendingValue > budget || actualExpenses > budget);
+  const overBudget = budget > 0 && (pendingValue + actualExpenses > budget);
   const recommendations = [
     { id:'essentials', title:'Itens essenciais pendentes', count:essentials.length, detail:essentials.length ? 'Priorize o que faz a casa funcionar antes de compras secundárias.' : 'Nenhum item essencial pendente no inventário.', tab:'checklist', action:'Ver inventário', active:essentials.length>0 },
     { id:'maintenance', title:'Manutenções atrasadas', count:overdue.length, detail:overdue.length ? 'Há cuidados com prazo vencido que merecem atenção.' : 'Nenhuma tarefa de manutenção está atrasada.', tab:'maintenance', action:'Abrir manutenção', active:overdue.length>0 },
@@ -55,7 +55,7 @@ export default function AssistantWorkspace({ items, tasks, products, pantryItems
     { id:'shopping', title:'Compras ainda em avaliação', count:shopping.length, detail:shopping.length ? 'Revise prioridades e preços antes de concluir novas compras.' : 'Nenhum produto está aguardando decisão.', tab:'purchases', action:'Revisar produtos', active:shopping.length>0 },
     { id:'pantry', title:'Estoque abaixo do mínimo', count:lowStock.length, detail:lowStock.length ? 'Alguns itens da despensa precisam de reposição.' : 'Nenhum item está abaixo do estoque mínimo.', tab:'pantry', action:'Abrir despensa', active:lowStock.length>0 },
     { id:'expiry', title:'Validade vencida', count:expiredStock.length, detail:expiredStock.length ? 'Confira os produtos vencidos antes de consumir ou descartar.' : 'Nenhum produto vencido foi registrado.', tab:'pantry', action:'Conferir validade', active:expiredStock.length>0 },
-    { id:'budget', title:'Orçamento da casa', count:overBudget?1:0, detail:overBudget ? 'Gastos realizados ou estimativas pendentes ultrapassam o orçamento informado.' : 'Os gastos e estimativas estão dentro do orçamento ou ainda não há um limite definido.', tab:'budget', action:'Revisar orçamento', active:overBudget }
+    { id:'budget', title:'Orçamento da casa', count:overBudget?1:0, detail:overBudget ? 'Gastos realizados somados às estimativas pendentes ultrapassam o orçamento informado.' : 'Os gastos e estimativas estão dentro do orçamento ou ainda não há um limite definido.', tab:'budget', action:'Revisar orçamento', active:overBudget }
   ];
 
   return <section className="panel assistant-workspace">
