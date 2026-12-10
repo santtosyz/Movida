@@ -21,7 +21,10 @@ export function isMorivaBackup(value: unknown): value is {
   products?: Array<Record<string, unknown>>;
   budget?: number;
   monthly?: number;
-  maintenanceTasks?: Array<{ id:string; title:string; room:string; asset:string; dueDate:string; frequency:string; notes:string; done:boolean; createdAt:string; completedAt?:string; lastCompletedAt?:string }>; 
+  maintenanceTasks?: Array<{ id:string; title:string; room:string; asset:string; dueDate:string; frequency:string; notes:string; done:boolean; createdAt:string; completedAt?:string; lastCompletedAt?:string }>;
+  pantryItems?: Array<{ id:string; name:string; quantity:number; unit:string; minQuantity:number; expiresAt:string; location:string; category:string; notes:string }>;
+  expenses?: Array<{ id:string; description:string; amount:number; category:string; room:string; date:string; kind:"Planejado"|"Realizado" }>;
+  documents?: Array<{ id:string; title:string; category:string; room:string; relatedItemId:string; url:string; notes:string; createdAt:string }>; 
 } {
   if (!isRecord(value) || !("profile" in value) || !Array.isArray(value.items)) return false;
   if (value.profile !== null) {
@@ -43,12 +46,20 @@ export function isMorivaBackup(value: unknown): value is {
     for (const key of ["category", "condition", "location", "notes", "purchaseDate", "warrantyUntil", "manualUrl", "invoiceUrl"]) {
       if (item[key] !== undefined && typeof item[key] !== "string") return false;
     }
+    for (const key of ["manualUrl", "invoiceUrl"]) {
+      if (typeof item[key] === "string" && item[key] !== "" && !item[key].startsWith("https://")) return false;
+    }
   }
   if (value.products !== undefined) {
     if (!Array.isArray(value.products) || value.products.length > 10000) return false;
     for (const item of value.products) {
       if (!isRecord(item) || typeof item.id !== "string" || typeof item.name !== "string") return false;
       if (item.status !== undefined && typeof item.status !== "string") return false;
+      for (const key of ["link", "image"]) {
+        if (item[key] !== undefined && typeof item[key] !== "string") return false;
+        if (typeof item[key] === "string" && item[key] !== "" && !item[key].startsWith("https://")) return false;
+      }
+      if (item.price !== undefined && (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0)) return false;
       if (item.priceHistory !== undefined) {
         if (!Array.isArray(item.priceHistory) || item.priceHistory.length > 500) return false;
         for (const snapshot of item.priceHistory) {
@@ -65,6 +76,7 @@ export function isMorivaBackup(value: unknown): value is {
       for (const key of ["area", "length", "width", "ceilingHeight", "notes", "photoUrl"]) {
         if (room[key] !== undefined && typeof room[key] !== "string") return false;
       }
+      if (typeof room.photoUrl === "string" && room.photoUrl !== "" && !room.photoUrl.startsWith("https://")) return false;
     }
   }
   if (value.maintenanceTasks !== undefined) {
@@ -77,6 +89,36 @@ export function isMorivaBackup(value: unknown): value is {
       for (const key of ["completedAt", "lastCompletedAt"]) {
         if (task[key] !== undefined && typeof task[key] !== "string") return false;
       }
+    }
+  }
+  if (value.pantryItems !== undefined) {
+    if (!Array.isArray(value.pantryItems) || value.pantryItems.length > 5000) return false;
+    for (const item of value.pantryItems) {
+      if (!isRecord(item) || typeof item.id !== "string" || typeof item.name !== "string" ||
+          typeof item.quantity !== "number" || !Number.isFinite(item.quantity) || item.quantity < 0 ||
+          typeof item.unit !== "string" || typeof item.minQuantity !== "number" ||
+          !Number.isFinite(item.minQuantity) || item.minQuantity < 0 ||
+          typeof item.expiresAt !== "string" || typeof item.location !== "string" ||
+          typeof item.category !== "string" || typeof item.notes !== "string") return false;
+    }
+  }
+  if (value.expenses !== undefined) {
+    if (!Array.isArray(value.expenses) || value.expenses.length > 10000) return false;
+    for (const expense of value.expenses) {
+      if (!isRecord(expense) || typeof expense.id !== "string" || typeof expense.description !== "string" ||
+          typeof expense.amount !== "number" || !Number.isFinite(expense.amount) || expense.amount < 0 ||
+          typeof expense.category !== "string" || typeof expense.room !== "string" ||
+          typeof expense.date !== "string" || !["Planejado", "Realizado"].includes(String(expense.kind))) return false;
+    }
+  }
+  if (value.documents !== undefined) {
+    if (!Array.isArray(value.documents) || value.documents.length > 5000) return false;
+    for (const document of value.documents) {
+      if (!isRecord(document) || typeof document.id !== "string" || typeof document.title !== "string" ||
+          typeof document.category !== "string" || typeof document.room !== "string" ||
+          typeof document.relatedItemId !== "string" || typeof document.url !== "string" ||
+          !document.url.startsWith("https://") || typeof document.notes !== "string" ||
+          typeof document.createdAt !== "string") return false;
     }
   }
   for (const key of ["budget", "monthly"]) {

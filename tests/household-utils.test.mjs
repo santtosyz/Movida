@@ -39,3 +39,22 @@ test("calcula recorrências sem pular o mês no fim do calendário", () => {
   assert.equal(nextMaintenanceDate("2026-12-10", "Trimestral"), "2027-03-10");
   assert.equal(nextMaintenanceDate("2026-12-10", "Única"), null);
 });
+
+test("valida despensa, despesas e documentos domésticos", () => {
+  const valid = {
+    profile: null,
+    items: [],
+    pantryItems: [{ id: "p1", name: "Arroz", quantity: 2, unit: "kg", minQuantity: 1, expiresAt: "2027-01-10", location: "Despensa", category: "Alimentos", notes: "" }],
+    expenses: [{ id: "e1", description: "Detergente", amount: 12.9, category: "Limpeza", room: "Cozinha", date: "2026-12-10", kind: "Realizado" }],
+    documents: [{ id: "d1", title: "Nota fiscal", category: "Nota fiscal", room: "Cozinha", relatedItemId: "", url: "https://drive.google.com/file", notes: "", createdAt: "2026-12-10T12:00:00Z" }]
+  };
+  assert.equal(isMorivaBackup(valid), true);
+  assert.equal(isMorivaBackup({ profile: null, items: [], pantryItems: [{ id: "p1", name: "Arroz", quantity: -1 }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [], expenses: [{ id: "e1", description: "Compra", amount: "dez" }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [], documents: [{ id: "d1", title: "Arquivo", category: "Manual", room: "", relatedItemId: "", url: "http://inseguro", notes: "", createdAt: "" }] }), false);
+});
+
+test("rejeita URLs inseguras importadas em backups", () => {
+  assert.equal(isMorivaBackup({ profile: null, items: [], products: [{ id: "p1", name: "Item", link: "javascript:alert(1)" }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [{ id: "i1", name: "Geladeira", room: "Cozinha", estimate: 0, bought: false, invoiceUrl: "data:text/html,teste" }] }), false);
+});
