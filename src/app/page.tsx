@@ -23,7 +23,7 @@ const catalog:[string,string,string,number,number,string][]=[
 const blank:Data={profile:null,items:[],products:[],budget:0,monthly:0};
 const brl=(v:number)=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const id=()=>Math.random().toString(36).slice(2,10);
-const normalizeText=(value:string)=>value.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+const normalizeText=(value:string)=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('pt-BR').trim();
 const stores=['Mercado Livre','Amazon','Shopee','Magazine Luiza','Mobly','AliExpress','Outra loja'];
 export default function HomePage(){
  const [data,setData]=useState<Data>(blank),[ready,setReady]=useState(false),[step,setStep]=useState(0),[tab,setTab]=useState('home');
