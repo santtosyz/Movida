@@ -40,8 +40,8 @@ export default function BudgetWorkspace({budget,monthly,pendingValue,expenses,ro
   const [monthlyText,setMonthlyText]=useState(monthly?monthly.toLocaleString('pt-BR'):'');
   useEffect(()=>setBudgetText(budget?budget.toLocaleString('pt-BR'):''),[budget]);
   useEffect(()=>setMonthlyText(monthly?monthly.toLocaleString('pt-BR'):''),[monthly]);
-  function commitBudget(){const value=parseBrazilianCurrency(budgetText);if(value===null){setError('Informe um orçamento válido em reais.');return}onBudgetChange(value);setError('')}
-  function commitMonthly(){const value=parseBrazilianCurrency(monthlyText);if(value===null){setError('Informe uma meta mensal válida em reais.');return}onMonthlyChange(value);setError('')}
+  function commitBudget(){const value=budgetText.trim()?parseBrazilianCurrency(budgetText):0;if(value===null){setError('Informe um orçamento válido em reais.');return}onBudgetChange(value);setError('')}
+  function commitMonthly(){const value=monthlyText.trim()?parseBrazilianCurrency(monthlyText):0;if(value===null){setError('Informe uma meta mensal válida em reais.');return}onMonthlyChange(value);setError('')}
   const planned=expenses.filter(x=>x.kind==='Planejado').reduce((sum,x)=>sum+x.amount,0);
   const actual=expenses.filter(x=>x.kind==='Realizado').reduce((sum,x)=>sum+x.amount,0);
   const remaining=budget-actual;
