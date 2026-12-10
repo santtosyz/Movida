@@ -6,7 +6,17 @@ const allowed = [
   'mobly.com.br','aliexpress.com','aliexpress.us'
 ];
 function allowedHost(host:string){return allowed.some(domain=>host===domain||host.endsWith('.'+domain))}
-function meta(html:string, keys:string[]){for(const key of keys){const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const patterns=[new RegExp('<meta[^>]+(?:property|name)=["\\']'+escaped+'["\\'][^>]+content=["\\']([^"\\']+)["\\']','i'),new RegExp('<meta[^>]+content=["\\']([^"\\']+)["\\'][^>]+(?:property|name)=["\\']'+escaped+'["\\']','i')];for(const re of patterns){const m=html.match(re);if(m?.[1])return decode(m[1])}}return ''}
+function meta(html:string, keys:string[]){
+  for(const key of keys){
+    const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const patterns=[
+      new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`,'i'),
+      new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`,'i')
+    ];
+    for(const re of patterns){const m=html.match(re);if(m?.[1])return decode(m[1])}
+  }
+  return '';
+}
 function decode(s:string){return s.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)))}
 function safeUrl(raw:string){const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||!allowedHost(u.hostname)||u.username||u.password)throw new Error('Use um link de Mercado Livre, Amazon, Shopee, Magazine Luiza, Mobly ou AliExpress.');return u}
 export async function POST(req:NextRequest){
