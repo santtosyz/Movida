@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Production build
+    name: Tests, types and production build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,5 +23,9 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Build application
+      - name: Unit tests
+        run: npm run test
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Production build
         run: npm run build
