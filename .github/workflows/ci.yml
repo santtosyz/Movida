@@ -2,7 +2,7 @@ name: Moriva CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'feature/moriva-0.5.2-stability']
   push:
     branches: [main]
 
