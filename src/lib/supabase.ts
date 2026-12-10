@@ -1,14 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-// Prefer the modern publishable key. The legacy anon variable is kept as a
-// compatibility fallback for existing Vercel/Supabase integrations.
-const key =
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const key = (
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+)?.trim();
 
-export const supabase = url && key
-  ? createClient(url, key, {
+const validUrl = !!url && /^https:\/\//i.test(url);
+export const supabaseConfigStatus = {
+  urlPresent: !!url,
+  keyPresent: !!key,
+  urlLooksValid: validUrl,
+};
+
+export const supabase = validUrl && key
+  ? createClient(url!, key, {
       auth: {
         autoRefreshToken: true,
         persistSession: true,
