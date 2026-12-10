@@ -127,3 +127,38 @@ footer{padding:36px 0 44px}
   .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:10px 0 17px;overflow:visible}
   .nav button{width:100%;min-width:0;justify-content:center;white-space:normal;text-align:center;min-height:46px;line-height:1.25}
 }
+
+/* Moriva 0.5: direção visual editorial, doméstica e menos "dashboard de IA" */
+:root{--forest:#284438;--green:#68836a;--sage:#c5cfb8;--cream:#f2eee4;--paper:#fffdf8;--ink:#302f29;--muted:#817f72;--line:#e8e2d6;--clay:#bd8063}
+body{background:#f4f1e9;color:var(--ink);font-family:var(--font-body,'DM Sans'),sans-serif}
+.shell{max-width:1220px}
+.top{border-bottom-color:#ded8cc}
+.mark{border-radius:11px;background:#344f40;box-shadow:none}
+.brand b{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-1.4px}
+.private{background:#eee9dc;border:0;color:#6e765f;letter-spacing:1px}
+.hero{padding-top:42px}
+.hero h1,.setup h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-1.6px;color:#344b3d}
+.hero>p:last-child{max-width:490px}
+.panel,.stats article{border-radius:13px;box-shadow:0 2px 12px rgba(63,53,37,.035);border-color:#e8e1d4;background:#fffdf8}
+.panel h2,.panel h3{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.45px}
+.nav{gap:7px}
+.nav button{border-radius:9px;background:#f8f5ed;border-color:#e8e1d4;color:#625f54;box-shadow:none}
+.nav button.active{background:#344f40;border-color:#344f40;box-shadow:none}
+.stats article{border-radius:12px;padding:19px}
+.stats article:after{display:none}
+.stats strong{font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#344b3d}
+.choices>button.choice{border-radius:10px!important;background:#fbf8f0!important;border-color:#e8e1d4!important;box-shadow:none!important}
+.choices>button.choice.selected{background:#e8eee3!important;border-color:#82977a!important;box-shadow:inset 0 0 0 1px #82977a!important}
+.choices>button.choice:hover{transform:none!important;box-shadow:0 3px 10px #4d5d4210!important}
+.primary{background:#344f40;border-radius:9px;box-shadow:none}
+.primary:hover{background:#496451;transform:none;box-shadow:none}
+.secondary{border-radius:9px}
+.product-card{border-radius:12px;box-shadow:none}
+.item{border-bottom:1px solid #eee9df}
+.item:hover{background:#f8f5ed}
+.bar{height:7px;border-radius:20px}
+.bar i{background:#83977b}
+.notice{background:#f1eee5;border-color:#e7dfd0;color:#666b59}
+.budget-summary div{background:#f2efe6;border-color:#e8e1d4;border-radius:10px}
+footer{color:#969080}
+@media(max-width:720px){.shell{padding:0 16px}.top{height:68px}.hero{padding-top:28px}.hero h1{font-size:34px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nav button{min-height:42px}.panel{padding:17px}.stats article{padding:15px}.choices{gap:8px}}
