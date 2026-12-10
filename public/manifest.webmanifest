@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Moriva | Seu lar, no seu ritmo",
+  "short_name": "Moriva",
+  "description": "Seu assistente pessoal para organizar e cuidar da casa.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f3ec",
+  "theme_color": "#24483e",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
