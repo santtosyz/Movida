@@ -26,6 +26,8 @@
 - O aplicativo continua privado e orientado a uma única residência por conta.
 - A análise proativa por regras funciona localmente. A análise generativa opcional exige OPENAI_API_KEY configurada no servidor Vercel e uma conta de API OpenAI com faturamento próprio.
 - O modelo padrão da análise generativa é gpt-6-luna, podendo ser alterado pela variável MORIVA_AI_MODEL. A chave nunca é exposta ao navegador.
+- Para ativar: adicionar OPENAI_API_KEY nas variáveis de ambiente da Vercel, nos ambientes desejados, e fazer novo deploy. Não usar o prefixo NEXT_PUBLIC_ para essa chave. O uso da API é faturado separadamente da assinatura ChatGPT.
+- O endpoint valida o access token com Supabase Auth antes de chamar a OpenAI e limita o resumo enviado a 30 KB e a resposta a 1.200 tokens.
 - O service worker não oferece edição offline nem cache de dados domésticos. A conexão continua necessária para autenticar, carregar e sincronizar a residência.
 - Documentos são referências HTTPS; upload direto para Storage privado ainda requer bucket e políticas próprias.
 - Notificações push e sincronização com calendário não estão ativadas.
