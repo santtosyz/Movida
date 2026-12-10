@@ -1,19 +1,68 @@
-# Moriva — MVP web
+# Moriva 0.4 — assistente pessoal do lar
 
-Aplicação pessoal para organizar a preparação e a rotina de uma casa.
+Aplicação privada para planejar a casa, manter um inventário doméstico detalhado, organizar compras e acompanhar orçamento. O projeto é pessoal, sem proposta comercial.
 
 ## Stack
-- Next.js 15
-- React 19
-- TypeScript
-- CSS responsivo
+- Next.js 15, React 19 e TypeScript
+- Supabase Auth para contas e sessões
+- Supabase Database para sincronização privada por usuário
+- Armazenamento local como apoio e contingência
+- Vercel para hospedagem
 
-## Desenvolvimento
+## Desenvolvimento local
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
 Acesse http://localhost:3000.
 
-> Dados locais: esta versão utiliza armazenamento do navegador. Não há sincronização entre dispositivos.
+## Variáveis de ambiente
+Configure no ambiente local e na Vercel:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Use somente a chave publicável (`sb_publishable_...`) no navegador. **Nunca** coloque `service_role`, secret keys ou credenciais administrativas em variáveis `NEXT_PUBLIC_*` ou no código do cliente.
+
+Na Vercel, configure as variáveis para Production, Preview e Development conforme necessário e faça um novo deploy após salvá-las.
+
+## Supabase Auth
+No painel do Supabase, em Authentication → URL Configuration:
+- Defina Site URL para o domínio principal publicado.
+- Adicione o domínio de produção e os domínios de preview usados como Redirect URLs.
+- Mantenha confirmação de e-mail habilitada se desejar validar os cadastros.
+- Ative a proteção contra senhas vazadas em Authentication → Settings → Password Security.
+
+A tabela `public.moriva_user_data` deve permanecer com RLS habilitado e políticas que restrinjam cada linha ao `auth.uid() = user_id`. Não conceda acesso público/anon aos dados pessoais.
+
+## Deploy na Vercel
+- Repositório: `santtosyz/Movida`
+- Framework: Next.js
+- Root Directory: `.`
+- Build Command: `npm run build`
+- Install Command: `npm install`
+- Output Directory: deixe o padrão automático do Next.js.
+
+## Funcionalidades atuais
+- Cadastro, login, recuperação de senha e logout.
+- Questionário da residência e inventário por ambiente.
+- Catálogo ampliado de utensílios, móveis, limpeza, lavanderia, cama/banho, ferramentas e segurança.
+- Quantidades existentes/necessárias, checklist e itens personalizados.
+- Central de produtos com tentativa de leitura de metadados de lojas suportadas.
+- Orçamento, preferências visuais e backup JSON.
+
+A extração de produto depende do HTML e das políticas de cada loja, podendo falhar. O assistente generativo ainda não está conectado a um provedor de IA.
+
+## Validação antes de publicar
+- Confirmar build de produção no CI e na Vercel.
+- Testar cadastro, confirmação de e-mail, login, recuperação e logout.
+- Testar sincronização com a mesma conta em dois dispositivos.
+- Testar backup/exportação e importação.
+- Conferir as políticas RLS após qualquer alteração de schema.
+
+## Segurança e dados
+- Nunca commitar arquivos `.env*` reais.
+- Nunca expor chaves secretas ou `service_role`.
+- Não apagar a tabela nem redefinir os dados pessoais durante atualizações.
+- Exporte um backup JSON periodicamente.
