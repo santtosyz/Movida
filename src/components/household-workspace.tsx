@@ -116,6 +116,10 @@ export default function HouseholdWorkspace({ rooms, roomDetails, items, onRoomCh
           <input value={item.manualUrl || ''} onChange={(event) => onItemChange(item.id, { manualUrl: event.target.value })} placeholder="https://..."/>
           <label>Nota fiscal ou comprovante (URL HTTPS)</label>
           <input value={item.invoiceUrl || ''} onChange={(event) => onItemChange(item.id, { invoiceUrl: event.target.value })} placeholder="https://..."/>
+          <div className="item-reference-links">
+            {item.manualUrl?.startsWith('https://') && <a href={item.manualUrl} target="_blank" rel="noreferrer">Abrir manual</a>}
+            {item.invoiceUrl?.startsWith('https://') && <a href={item.invoiceUrl} target="_blank" rel="noreferrer">Abrir comprovante</a>}
+          </div>
         </div>
       </details>)}
       {!visibleItems.length && <p className="empty">Nenhum item neste ambiente ainda.</p>}
