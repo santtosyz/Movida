@@ -254,3 +254,46 @@ footer{color:#969080}
 .assistant-note b{font-size:12px}
 .assistant-note p{font-size:11px;color:var(--muted);line-height:1.6}
 @media(max-width:650px){.assistant-recommendations{grid-template-columns:1fr}}
+
+/* Moriva 0.9 · despensa, documentos e orçamento */
+.pantry-alerts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}
+.pantry-alerts>div{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.pantry-alerts b{font-size:21px;font-family:Georgia,'Times New Roman',serif}
+.pantry-alerts small{font-size:10px;color:var(--muted)}
+.pantry-form,.documents-form,.expense-form{display:grid;gap:9px;padding:15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);margin:14px 0}
+.pantry-form h3,.expense-form h3{margin:0 0 3px;font-family:Georgia,'Times New Roman',serif}
+.pantry-form label,.documents-form label,.expense-form label,.budget-targets label{font-size:11px;font-weight:700;color:var(--muted)}
+.pantry-form input,.pantry-form select,.pantry-form textarea,.documents-form input,.documents-form select,.documents-form textarea,.expense-form input,.expense-form select,.budget-targets input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.pantry-form textarea,.documents-form textarea{min-height:58px;resize:vertical}
+.pantry-list,.documents-list,.expense-list{margin-top:18px}
+.pantry-list h3,.expense-list h3{font-family:Georgia,'Times New Roman',serif;font-size:18px}
+.pantry-item{padding:13px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.pantry-item-main{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pantry-item-main>div{display:grid;gap:4px}
+.pantry-item-main b{font-size:13px}
+.pantry-item-main small{font-size:10px;color:var(--muted)}
+.pantry-item-main strong{font-size:13px;white-space:nowrap}
+.pantry-item-status{display:grid;gap:4px}
+.pantry-item-status span{font-size:10px}
+.pantry-item-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pantry-item-actions button{font-size:10px}
+.documents-form{margin-top:16px}
+.document-card{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.document-card>div:first-child{display:grid;gap:5px;min-width:0}
+.document-card b{font-size:13px}
+.document-card small,.document-card p{font-size:10px;color:var(--muted);margin:0}
+.document-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.document-actions a{font-size:11px;font-weight:700;color:var(--accent)}
+.budget-targets{margin:14px 0}
+.budget-progress{height:8px;border-radius:10px;background:var(--line);margin:14px 0 24px;position:relative}
+.budget-progress i{display:block;height:8px;border-radius:10px;background:var(--accent)}
+.budget-progress small{display:block;padding-top:6px;font-size:10px;color:var(--muted)}
+.expense-form{margin-top:20px}
+.expense-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.expense-row>div{display:grid;gap:4px;min-width:0}
+.expense-row b{font-size:12px}
+.expense-row small{font-size:10px;color:var(--muted)}
+.expense-row strong{font-size:12px;white-space:nowrap}
+.expense-row button{font-size:10px}
+.shell[data-theme="dark"] .pantry-form input,.shell[data-theme="dark"] .pantry-form select,.shell[data-theme="dark"] .pantry-form textarea,.shell[data-theme="dark"] .documents-form input,.shell[data-theme="dark"] .documents-form select,.shell[data-theme="dark"] .documents-form textarea,.shell[data-theme="dark"] .expense-form input,.shell[data-theme="dark"] .expense-form select,.shell[data-theme="dark"] .budget-targets input{background:#202a27;color:var(--ink);border-color:var(--line)}
+@media(max-width:650px){.document-card{flex-direction:column}.document-actions{align-items:flex-start}.expense-row{grid-template-columns:minmax(0,1fr) auto}.expense-row button{grid-column:1/-1;justify-self:start}}
