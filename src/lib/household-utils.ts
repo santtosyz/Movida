@@ -44,6 +44,15 @@ export function isMorivaBackup(value: unknown): value is {
       if (!isRecord(item) || typeof item.id !== "string" || typeof item.name !== "string") return false;
     }
   }
+  if (value.roomDetails !== undefined) {
+    if (!Array.isArray(value.roomDetails) || value.roomDetails.length > 100) return false;
+    for (const room of value.roomDetails) {
+      if (!isRecord(room) || typeof room.room !== "string") return false;
+      for (const key of ["area", "length", "width", "ceilingHeight", "notes", "photoUrl"]) {
+        if (room[key] !== undefined && typeof room[key] !== "string") return false;
+      }
+    }
+  }
   for (const key of ["budget", "monthly"]) {
     if (value[key] !== undefined && (typeof value[key] !== "number" || !Number.isFinite(value[key]))) return false;
   }

@@ -17,7 +17,7 @@ test("rejeita valores monetários inválidos", () => {
 
 test("aceita backup Moriva básico e legado", () => {
   assert.equal(isMorivaBackup({ profile: null, items: [] }), true);
-  assert.equal(isMorivaBackup({ profile: { living: "Sozinho(a)", type: "Casa", roomCount: 2, rooms: ["Sala"], furniture: [], utensils: [] }, items: [], products: [], budget: 0, monthly: 0 }), true);
+  assert.equal(isMorivaBackup({ profile: { living: "Sozinho(a)", type: "Casa", roomCount: 2, rooms: ["Sala"], furniture: [], utensils: [] }, items: [], products: [], roomDetails: [{ room: "Sala", area: "12" }], budget: 0, monthly: 0 }), true);
 });
 
 test("rejeita backup malformado ou excessivo", () => {
@@ -26,5 +26,6 @@ test("rejeita backup malformado ou excessivo", () => {
   assert.equal(isMorivaBackup({ profile: null, items: [null] }), false);
   assert.equal(isMorivaBackup({ profile: {}, items: [] }), false);
   assert.equal(isMorivaBackup({ profile: null, items: [{ id: "1", name: "Sofá" }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [], roomDetails: "inválido" }), false);
   assert.equal(isMorivaBackup({ profile: null, items: [], products: "não é lista" }), false);
 });
