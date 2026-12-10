@@ -11,6 +11,7 @@ type Props = {
   pendingValue: number;
   onNavigate: (tab:string) => void;
   onCreateWarrantyTasks: () => void;
+  message?: string;
 };
 
 function todayLocal() {
@@ -23,7 +24,7 @@ function addDays(date:string, days:number) {
   return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 }
 
-export default function AssistantWorkspace({ items, tasks, products, budget, pendingValue, onNavigate, onCreateWarrantyTasks }:Props) {
+export default function AssistantWorkspace({ items, tasks, products, budget, pendingValue, onNavigate, onCreateWarrantyTasks, message }:Props) {
   const today = todayLocal();
   const warrantyLimit = addDays(today, 30);
   const warrantyStart = addDays(today, -30);
@@ -51,6 +52,7 @@ export default function AssistantWorkspace({ items, tasks, products, budget, pen
         {item.id==='warranty'&&item.active&&<button className="primary assistant-create-task" type="button" onClick={onCreateWarrantyTasks}>Criar lembretes de garantia</button>}
       </article>)}
     </div>
+    {message && <p className="notice">{message}</p>}
     <div className="assistant-note"><b>Como funciona</b><p>As regras são transparentes: prazos vencidos, garantias próximas, itens essenciais não adquiridos, produtos em avaliação e diferença entre estimativa e orçamento. A camada de IA generativa poderá ser conectada depois, com chave de API e consentimento explícito para compartilhar um resumo da casa.</p></div>
   </section>;
 }
