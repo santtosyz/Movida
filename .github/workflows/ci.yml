@@ -23,6 +23,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Dependency security audit
+        run: npm audit --json > /tmp/moriva-npm-audit.json || true
+      - name: Report dependency security
+        run: node -e 'const a=require("/tmp/moriva-npm-audit.json"); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,direct:v.isDirect,range:v.range,fixAvailable:v.fixAvailable}))},null,2))'
       - name: Unit tests
         run: npm run test
       - name: TypeScript check
