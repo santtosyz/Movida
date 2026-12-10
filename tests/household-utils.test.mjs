@@ -53,3 +53,8 @@ test("valida despensa, despesas e documentos domésticos", () => {
   assert.equal(isMorivaBackup({ profile: null, items: [], expenses: [{ id: "e1", description: "Compra", amount: "dez" }] }), false);
   assert.equal(isMorivaBackup({ profile: null, items: [], documents: [{ id: "d1", title: "Arquivo", category: "Manual", room: "", relatedItemId: "", url: "http://inseguro", notes: "", createdAt: "" }] }), false);
 });
+
+test("rejeita URLs inseguras importadas em backups", () => {
+  assert.equal(isMorivaBackup({ profile: null, items: [], products: [{ id: "p1", name: "Item", link: "javascript:alert(1)" }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [{ id: "i1", name: "Geladeira", room: "Cozinha", estimate: 0, bought: false, invoiceUrl: "data:text/html,teste" }] }), false);
+});
