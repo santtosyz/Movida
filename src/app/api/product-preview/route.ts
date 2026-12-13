@@ -82,8 +82,8 @@ export async function POST(req:NextRequest){
     const offers=Array.isArray(product.offers)?product.offers[0]:product.offers||{};
     const title=meta(html,['og:title','twitter:title'])||String(product.name||'')||decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').trim();
     const description=meta(html,['og:description','description','twitter:description'])||String(product.description||'');
-    const imageTag=html.match(/<img\\b(?=[^>]*\\bid=["']landingImage["'])[^>]*>/i)?.[0]||'';
-    const imageAttr=(name:string)=>imageTag.match(new RegExp('\\\\b'+name+'=["']([^"']+)["']','i'))?.[1]||'';
+    const imageTag=[...html.matchAll(/<img\b[^>]*>/gi)].map(m=>m[0]).find(tag=>/id=["']landingImage["']/i.test(tag))||'';
+    const imageAttr=(name:string)=>imageTag.match(new RegExp(name+'=["\']([^"\']+)["\']','i'))?.[1]||'';
     let amazonImage=imageAttr('data-old-hires')||imageAttr('src');
     if(!amazonImage){
       const dynamic=imageAttr('data-a-dynamic-image');
@@ -91,14 +91,14 @@ export async function POST(req:NextRequest){
     }
     const imageValue=meta(html,['og:image','twitter:image'])||product.image?.url||product.image?.[0]||product.image||amazonImage||'';
     let image='';
-    if(typeof imageValue==='string'){try{const parsedImage=new URL(imageValue.replace(/\\\\\\//g,'/'),current);if(parsedImage.protocol==='https:')image=parsedImage.toString()}catch{}}
+    if(typeof imageValue==='string'){try{const parsedImage=new URL(imageValue.replace(/\\\//g,'/'),current);if(parsedImage.protocol==='https:')image=parsedImage.toString()}catch{}}
     let amazonPrice='';
     if(current.hostname.endsWith('amazon.com.br')||current.hostname.endsWith('amazon.com')){
-      const priceRegion=html.match(/id=["'](?:corePriceDisplay_desktop_feature_div|corePrice_feature_div|priceblock_ourprice|priceblock_dealprice)["'][\\s\\S]{0,7000}/i)?.[0]||'';
-      amazonPrice=priceRegion.match(/<span[^>]*class=["'][^"']*a-offscreen[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1]||'';
+      const priceRegion=html.match(/id=["'](?:corePriceDisplay_desktop_feature_div|corePrice_feature_div|priceblock_ourprice|priceblock_dealprice)["'][\s\S]{0,7000}/i)?.[0]||'';
+      amazonPrice=priceRegion.match(/<span[^>]*class=["'][^"']*a-offscreen[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'';
       if(!amazonPrice){
-        const whole=priceRegion.match(/<span[^>]*class=["'][^"']*a-price-whole[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1]||'';
-        const fraction=priceRegion.match(/<span[^>]*class=["'][^"']*a-price-fraction[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)?.[1]||'00';
+        const whole=priceRegion.match(/<span[^>]*class=["'][^"']*a-price-whole[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'';
+        const fraction=priceRegion.match(/<span[^>]*class=["'][^"']*a-price-fraction[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'00';
         if(whole)amazonPrice=whole.replace(/<[^>]+>/g,'').trim()+','+fraction.replace(/<[^>]+>/g,'').trim();
       }
     }
