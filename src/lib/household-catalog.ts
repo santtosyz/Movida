@@ -27,19 +27,125 @@ add("Despensa","🥫","Prateleira de despensa|Pote para mantimentos|Pote para gr
 export const additionalHouseholdCatalog = rows;
 
 
-// Referência local verificada no encarte do Rondelli Cabrália.
-// Oferta Colgate Scanntech válida até 15/12/2026 para os produtos indicados.
-// A faixa representa creme dental comum de 120 g, não kits ou linhas especiais.
+// Referências de preço por item: ofertas locais publicadas e faixas estimadas por categoria.
+// Preço promocional exato só é usado quando produto/tamanho correspondem à oferta publicada.
 export type LocalPriceReference = { low:number; high:number; estimate:number; source:string; validUntil:string };
-const localPriceReferences: Record<string, LocalPriceReference> = {
-  "creme dental": { low:4.99, high:7.79, estimate:6.39, source:"Rondelli Cabrália · encarte Colgate", validUntil:"15/12/2026" }
+type PriceBand = { test:RegExp; low:number; high:number; estimate?:number };
+const exactLocal: Record<string, LocalPriceReference> = {
+  "creme dental": {low:4.99,high:7.79,estimate:6.39,source:"Rondelli Cabrália · Colgate 120g",validUntil:"15/12/2026"},
+  "assadeira retangular": {low:21.85,high:21.85,estimate:21.85,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "frigideira": {low:22.90,high:31.90,estimate:27.45,source:"Rondelli Cabrália · Bazar BA (nº 20 a 24)",validUntil:"02/01/2027"},
+  "air fryer": {low:199,high:199,estimate:199,source:"Rondelli Cabrália · Bazar BA (Multilaser 3,5L)",validUntil:"02/01/2027"},
+  "garrafa térmica": {low:23.85,high:49.90,estimate:37.90,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "jogo de facas": {low:13.95,high:13.95,estimate:13.95,source:"Rondelli Cabrália · Bazar BA (3 peças)",validUntil:"02/01/2027"},
+  "faqueiro": {low:29.89,high:29.89,estimate:29.89,source:"Rondelli Cabrália · Bazar BA (16 peças)",validUntil:"02/01/2027"},
+  "pote hermético": {low:13.95,high:18.90,estimate:16.42,source:"Rondelli Cabrália · Bazar BA (330 a 600ml)",validUntil:"02/01/2027"},
+  "caneca de cerâmica": {low:5.99,high:9.90,estimate:7.99,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "jarra de vidro": {low:13.85,high:14.88,estimate:14.36,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "sanduicheira elétrica": {low:58.85,high:58.85,estimate:58.85,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "jogo de taças": {low:32.99,high:59.90,estimate:44.90,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "jogo de copos": {low:31.90,high:31.90,estimate:31.90,source:"Rondelli Cabrália · Bazar BA (6 unidades)",validUntil:"02/01/2027"},
+  "bowl de cerâmica": {low:6.89,high:9.90,estimate:8.40,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "bowl de inox": {low:12.90,high:16.85,estimate:14.88,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"},
+  "vasilha com tampa": {low:13.90,high:19.99,estimate:16.89,source:"Rondelli Cabrália · Bazar BA",validUntil:"02/01/2027"}
 };
+const bands: PriceBand[] = [
+  {test:/creme dental|pasta de dente/i,low:4.99,high:17.79},
+  {test:/enxaguante bucal/i,low:9.99,high:24.90},
+  {test:/papel higi[eê]nico/i,low:8.99,high:35.90},
+  {test:/sabonete/i,low:2.49,high:18.90},
+  {test:/shampoo|condicionador/i,low:9.90,high:39.90},
+  {test:/desodorante/i,low:8.90,high:29.90},
+  {test:/fio dental|escova de dentes|cotonete|hastes flex[ií]veis|algod[aã]o/i,low:3.49,high:19.90},
+  {test:/absorvente|protetor di[aá]rio/i,low:5.99,high:24.90},
+  {test:/hidratante corporal|creme de cabelo|m[aá]scara capilar/i,low:9.90,high:49.90},
+  {test:/protetor solar/i,low:29.90,high:89.90},
+  {test:/repelente/i,low:12.90,high:39.90},
+  {test:/detergente/i,low:1.99,high:4.99},
+  {test:/esponja|bucha/i,low:1.49,high:8.99},
+  {test:/palha de a[cç]o|l[aã] de a[cç]o/i,low:1.99,high:6.99},
+  {test:/saco de lixo/i,low:5.99,high:29.90},
+  {test:/papel-toalha|papel toalha|guardanapo/i,low:3.49,high:14.90},
+  {test:/[áa]gua sanit[aá]ria|cloro gel/i,low:3.99,high:12.90},
+  {test:/desinfetante/i,low:4.49,high:14.90},
+  {test:/limpa-|limpador|desengordurante|sapon[aá]ceo|sap[oó]lio|removedor/i,low:5.49,high:24.90},
+  {test:/sab[aã]o em p[oó]|sab[aã]o l[ií]quido|lava roupas/i,low:8.99,high:34.90},
+  {test:/amaciante/i,low:5.99,high:24.90},
+  {test:/alvejante|tira-manchas/i,low:6.99,high:29.90},
+  {test:/[áa]lcool 70|[áa]lcool perfumado/i,low:4.99,high:12.90},
+  {test:/café/i,low:12.49,high:29.90},
+  {test:/arroz/i,low:5.49,high:9.99},
+  {test:/feij[aã]o/i,low:5.99,high:10.99},
+  {test:/macarr[aã]o/i,low:1.29,high:7.99},
+  {test:/leite em p[oó]|leite longa vida|^leite$/i,low:4.49,high:19.90},
+  {test:/[óo]leo de soja/i,low:6.49,high:9.99},
+  {test:/azeite/i,low:24.90,high:49.90},
+  {test:/a[cç][uú]car/i,low:3.99,high:8.99},
+  {test:/farinha|fub[aá]|polvilho|amido de milho/i,low:3.49,high:12.90},
+  {test:/molho de tomate|extrato de tomate/i,low:1.99,high:6.99},
+  {test:/biscoito|cookie|wafer/i,low:1.69,high:9.99},
+  {test:/sal refinado|sal grosso/i,low:1.99,high:6.99},
+  {test:/vinagre/i,low:2.99,high:9.90},
+  {test:/ovo/i,low:12.90,high:24.90},
+  {test:/frigideira/i,low:22.90,high:89.90},
+  {test:/panela de press[aã]o/i,low:79.90,high:249.90},
+  {test:/panela|ca[cç]arola|leiteira|cuscuzeira|forma de|assadeira/i,low:19.90,high:149.90},
+  {test:/faca|faqueiro|talher|garfo|colher|concha|escumadeira|esp[aá]tula|pegador/i,low:4.99,high:59.90},
+  {test:/prato|tigela|bowl|saladeira|travessa|petisqueira|molheira/i,low:5.99,high:49.90},
+  {test:/copo|caneca|x[ií]cara|ta[cç]a|pires/i,low:4.99,high:59.90},
+  {test:/pote|vasilha|marmita|garrafa|jarra/i,low:8.90,high:59.90},
+  {test:/pano|flanela|microfibra/i,low:3.99,high:24.90},
+  {test:/vassoura|rodo|p[aá] de lixo|escova de limpeza/i,low:9.90,high:49.90},
+  {test:/balde|bacia/i,low:9.90,high:39.90},
+  {test:/mop/i,low:29.90,high:129.90},
+  {test:/varal/i,low:29.90,high:199.90},
+  {test:/pregador/i,low:4.99,high:19.90},
+  {test:/cabide/i,low:2.49,high:29.90},
+  {test:/toalha/i,low:9.90,high:69.90},
+  {test:/len[çc]ol|fronha|jogo de cama|jogo de len[cç]ol/i,low:19.90,high:199.90},
+  {test:/travesseiro/i,low:19.90,high:99.90},
+  {test:/edredom|cobertor|colcha|manta/i,low:39.90,high:299.90},
+  {test:/cortina|persiana|blackout|var[aã]o/i,low:29.90,high:249.90},
+  {test:/tapete|capacho|passadeira/i,low:14.90,high:199.90},
+  {test:/lixeira|cesto|caixa organizadora|organizador/i,low:9.90,high:149.90},
+  {test:/l[aâ]mpada/i,low:6.90,high:39.90},
+  {test:/pilha|bateria/i,low:4.90,high:39.90},
+  {test:/extens[aã]o el[eé]trica|filtro de linha|adaptador|benjamim/i,low:9.90,high:89.90},
+  {test:/cabo usb|cabo hdmi|cabo de rede|carregador/i,low:9.90,high:99.90},
+  {test:/roteador/i,low:99.90,high:399.90},
+  {test:/martelo|alicate|chave |trena|estilete|serrote|lixa|fita isolante|fita veda|cola|silicone|buchas|parafuso|prego|cadeado/i,low:5.90,high:99.90},
+  {test:/furadeira|parafusadeira/i,low:149.90,high:599.90},
+  {test:/escada dom[eé]stica/i,low:99.90,high:399.90},
+  {test:/colch[aã]o/i,low:399.90,high:1999.90},
+  {test:/sof[aá]|poltrona/i,low:499.90,high:2999.90},
+  {test:/geladeira/i,low:1799.90,high:4999.90},
+  {test:/fog[aã]o/i,low:599.90,high:1999.90},
+  {test:/m[aá]quina de lavar/i,low:1499.90,high:3999.90},
+  {test:/televis[aã]o|^tv$/i,low:899.90,high:3499.90},
+  {test:/micro-ondas/i,low:399.90,high:999.90},
+  {test:/air fryer|fritadeira el[eé]trica/i,low:199,high:699.90},
+  {test:/liquidificador/i,low:89.90,high:399.90},
+  {test:/ventilador/i,low:99.90,high:399.90},
+  {test:/cama|base box|cabeceira/i,low:399.90,high:1999.90},
+  {test:/guarda-roupa|c[oô]moda|arm[aá]rio/i,low:199.90,high:1999.90},
+  {test:/mesa|cadeira|rack|painel|estante|aparador|buffet|criado-mudo/i,low:79.90,high:1499.90},
+  {test:/pet|ra[cç][aã]o|areia sanit[aá]ria|coleira|guia|comedouro|bebedouro/i,low:9.90,high:199.90},
+  {test:/vaso|terra vegetal|substrato|adubo|regador|mangueira|jardinagem/i,low:7.90,high:99.90}
+];
+function normalizePriceName(name:string) {
+  return name.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
+}
 export function getLocalPriceReference(name:string): LocalPriceReference | null {
-  const key = name.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
-  return localPriceReferences[key] || null;
+  const key=normalizePriceName(name);
+  return exactLocal[key] || null;
 }
 export function catalogPrice(name:string, low:number, high:number) {
-  const reference = getLocalPriceReference(name);
-  return reference ? { low:reference.low, high:reference.high, estimate:reference.estimate } :
-    { low, high, estimate:Math.round((low+high)/2) };
+  const exact=getLocalPriceReference(name);
+  if(exact) return {low:exact.low,high:exact.high,estimate:exact.estimate};
+  const key=normalizePriceName(name);
+  const rule=bands.find(x=>x.test.test(key));
+  if(rule) return {low:rule.low,high:rule.high,estimate:Math.round(((rule.estimate??(rule.low+rule.high)/2))*100)/100};
+  const safeLow=Math.max(2,Math.round((low||10)*0.75*100)/100);
+  const safeHigh=Math.max(safeLow+5,Math.round((high||40)*0.85*100)/100);
+  return {low:safeLow,high:safeHigh,estimate:Math.round(((safeLow+safeHigh)/2)*100)/100};
 }
