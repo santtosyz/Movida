@@ -25,3 +25,21 @@ add("Ferramentas","🏠","Filtro de linha com proteção|Extensão de 3 metros|E
 add("Pet e crianças","🐾","Comedouro|Bebedouro|Tapete higiênico|Saco para recolher fezes|Caixa de areia|Areia sanitária|Pá de areia|Caminha pet|Manta pet|Coleira|Guia|Peitoral|Identificação de coleira|Caixa de transporte|Brinquedo pet|Arranhador|Escova pet|Shampoo pet|Ração|Pote hermético para ração|Portão de segurança|Protetor de quina|Trava de armário|Protetor de tomada|Organizador de brinquedos|Cesto de brinquedos|Banheira infantil|Toalha infantil|Lençol infantil|Protetor de berço|Lixeira com tampa|Kit de higiene infantil",5,500,"Importante");
 add("Despensa","🥫","Prateleira de despensa|Pote para mantimentos|Pote para grãos|Pote para farinha|Pote para açúcar|Pote para café|Pote para macarrão|Cesto organizador|Organizador empilhável|Porta-temperos|Etiqueta de validade|Caneta permanente|Prendedor de pacote|Saco zip|Papel-alumínio|Filme plástico|Papel manteiga|Papel toalha|Guardanapo|Filtro de café|Água mineral|Arroz|Feijão|Macarrão|Farinha|Açúcar|Sal|Óleo|Azeite|Vinagre|Café|Chá|Leite longa vida|Molho de tomate|Enlatados|Biscoitos|Cereal|Aveia|Fermento|Temperos",3,200,"Essencial");
 export const additionalHouseholdCatalog = rows;
+
+
+// Referência local verificada no encarte do Rondelli Cabrália.
+// Oferta Colgate Scanntech válida até 15/12/2026 para os produtos indicados.
+// A faixa representa creme dental comum de 120 g, não kits ou linhas especiais.
+export type LocalPriceReference = { low:number; high:number; estimate:number; source:string; validUntil:string };
+const localPriceReferences: Record<string, LocalPriceReference> = {
+  "creme dental": { low:4.99, high:7.79, estimate:6.39, source:"Rondelli Cabrália · encarte Colgate", validUntil:"15/12/2026" }
+};
+export function getLocalPriceReference(name:string): LocalPriceReference | null {
+  const key = name.normalize("NFD").replace(/\\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
+  return localPriceReferences[key] || null;
+}
+export function catalogPrice(name:string, low:number, high:number) {
+  const reference = getLocalPriceReference(name);
+  return reference ? { low:reference.low, high:reference.high, estimate:reference.estimate } :
+    { low, high, estimate:Math.round((low+high)/2) };
+}
