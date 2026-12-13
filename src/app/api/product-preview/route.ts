@@ -5,7 +5,7 @@ const allowed = [
   'mercadolivre.com.br','mercadolivre.com','magazineluiza.com.br','magalu.com.br','magalu.com',
   'mobly.com.br','aliexpress.com','aliexpress.us'
 ];
-const MAX_HTML_BYTES = 1_500_000;
+const MAX_HTML_BYTES = 5_000_000;
 
 function allowedHost(host:string){return allowed.some(domain=>host===domain||host.endsWith('.'+domain))}
 function meta(html:string, keys:string[]){
@@ -42,7 +42,7 @@ async function readLimited(response:Response):Promise<string>{
     const {done,value}=await reader.read();
     if(done)break;
     total+=value.byteLength;
-    if(total>MAX_HTML_BYTES){await reader.cancel();throw new Error('A página da loja é grande demais para análise automática.');}
+    if(total>MAX_HTML_BYTES){await reader.cancel();throw new Error('A página da loja excede o limite de 5 MB para análise automática.');}
     chunks.push(value);
   }
   const bytes=new Uint8Array(total);
