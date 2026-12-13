@@ -35,7 +35,7 @@ const localPriceReferences: Record<string, LocalPriceReference> = {
   "creme dental": { low:4.99, high:7.79, estimate:6.39, source:"Rondelli Cabrália · encarte Colgate", validUntil:"15/12/2026" }
 };
 export function getLocalPriceReference(name:string): LocalPriceReference | null {
-  const key = name.normalize("NFD").replace(/\\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
+  const key = name.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR").trim();
   return localPriceReferences[key] || null;
 }
 export function catalogPrice(name:string, low:number, high:number) {
