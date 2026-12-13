@@ -72,13 +72,22 @@ export async function POST(req:NextRequest){
     const declaredLength=Number(response.headers.get('content-length')||0);
     if(declaredLength>MAX_HTML_BYTES)return NextResponse.json({error:'A página da loja é grande demais para análise automática.'},{status:413});
     const html=await readLimited(response);
-    const title=meta(html,['og:title','twitter:title'])||decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'').trim();
-    const description=meta(html,['og:description','description','twitter:description']);
-    const imageRaw=meta(html,['og:image','twitter:image']);
+    // Prefer Open Graph metadata, then structured Product JSON-LD when stores expose it.
+    const scripts=[...html.matchAll(/<script[^>]+type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]);
+    const objects:any[]=[];
+    for(const raw of scripts){try{const parsed=JSON.parse(decode(raw.trim()));objects.push(...(Array.isArray(parsed)?parsed:[parsed]));}catch{}}
+    const flatten=(v:any):any[]=>v&&typeof v==='object'?[v,...Object.values(v).flatMap(x=>Array.isArray(x)?x.flatMap(flatten):flatten(x))]:[];
+    const graph=objects.flatMap(flatten);
+    const product=graph.find(x=>String(x['@type']||'').toLowerCase().includes('product'))||{};
+    const offers=Array.isArray(product.offers)?product.offers[0]:product.offers||{};
+    const title=meta(html,['og:title','twitter:title'])||String(product.name||'')||decode(html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]||'').trim();
+    const description=meta(html,['og:description','description','twitter:description'])||String(product.description||'');
+    const imageValue=meta(html,['og:image','twitter:image'])||product.image?.url||product.image?.[0]||product.image||'';
     let image='';
-    if(imageRaw){try{const parsedImage=new URL(imageRaw,current);if(parsedImage.protocol==='https:')image=parsedImage.toString()}catch{}}
-    const rawPrice=meta(html,['product:price:amount','og:price:amount','price']);
-    return NextResponse.json({title:title.slice(0,240),description:description.slice(0,600),image,price:parsePrice(rawPrice),source:current.hostname});
+    if(typeof imageValue==='string'){try{const parsedImage=new URL(imageValue,current);if(parsedImage.protocol==='https:')image=parsedImage.toString()}catch{}}
+    const rawPrice=meta(html,['product:price:amount','og:price:amount','price'])||String(offers.price||offers.lowPrice||'');
+    const asin=current.pathname.match(/\\/(?:dp|gp\\/product)\\/([A-Z0-9]{10})/i)?.[1]||null;
+    return NextResponse.json({title:title.slice(0,240),description:description.slice(0,600),image,price:parsePrice(rawPrice),source:current.hostname,asin});
   }catch(e){
     const message=e instanceof Error?e.message:'Não foi possível analisar o link.';
     return NextResponse.json({error:message.includes('Invalid URL')?'Link inválido.':message},{status:422});
