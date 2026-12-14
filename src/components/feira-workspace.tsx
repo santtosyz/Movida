@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, MapPin, ExternalLink, RefreshCw, CalendarDays, Wallet, ShoppingBasket, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 type FeiraItem = { id:string; name:string; category:string; unit:string; need:boolean; quantity:number };
-type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string };
+type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string; location?:string; condition?:string; freeShipping?:boolean };
 type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string };
 export type FeiraData = { cep:string; purchaseDay:string; budget:number; items:FeiraItem[]; results:Record<string,FeiraResult>; lastSearch?:string };
 type Props = { value?:FeiraData; onChange:(value:FeiraData)=>void };
@@ -102,7 +102,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
             <div className="feira-result-heading"><span>{result.offers.length?result.offers.length+' oferta(s) no Mercado Livre':'Nenhuma oferta confirmada'}</span><small>Consulta: {new Date(result.checkedAt).toLocaleString('pt-BR')}</small></div>
             {result.offers.map((offer,index)=><div className="feira-offer" key={offer.url+'-'+index}>
               {offer.image?<img src={offer.image} alt="" loading="lazy"/>:<span className="feira-no-image">📦</span>}
-              <div><b>{offer.title}</b><small>{offer.seller||offer.source}</small>{offer.price!==null&&<strong>{brl(offer.price)}</strong>}<a href={offer.url} target="_blank" rel="noreferrer">Ver anúncio <ExternalLink size={12}/></a></div>
+              <div><b>{offer.title}</b><small>{[offer.seller||offer.source,offer.location,offer.condition,offer.freeShipping?'Frete grátis':null].filter(Boolean).join(' · ')}</small>{offer.price!==null&&<strong>{brl(offer.price)}</strong>}<a href={offer.url} target="_blank" rel="noreferrer">Ver anúncio <ExternalLink size={12}/></a></div>
             </div>)}
             {result.error&&<small className="feira-error">{result.error}</small>}
           </div>}
