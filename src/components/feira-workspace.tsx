@@ -19,6 +19,14 @@ const catalog:FeiraItem[] = [
 
 const initial:FeiraData = { cep:'45807-000', purchaseDay:'15', budget:0, items:catalog, results:{} };
 const brl=(value:number)=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const categoryImages:Record<string,string>={
+  'Mercearia':'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&q=75',
+  'Proteínas':'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=240&q=75',
+  'Hortifruti':'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&q=75',
+  'Laticínios':'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=240&q=75',
+  'Limpeza':'https://images.unsplash.com/photo-1563453392212-326f5e854473?auto=format&fit=crop&w=240&q=75',
+  'Higiene':'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=240&q=75'
+};
 const mapsUrl=(query:string)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
 const searchUrl=(store:string,query:string)=>{
   const q=encodeURIComponent(query);
@@ -67,7 +75,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
     update({results:next,lastSearch:new Date().toISOString()});
     setBusy(false);
     const found=needed.filter(item=>(next[item.id]?.offers||[]).length>0).length;
-    setNotice('Pesquisa concluída: '+found+' de '+needed.length+' itens tiveram ofertas encontradas no Mercado Livre. Para as demais lojas, consulte os resultados pelos links de pesquisa.');
+    setNotice('Pesquisa concluída: '+found+' de '+needed.length+' itens tiveram ofertas com preço encontradas no Mercado Livre. Os valores exibidos são de anúncios do marketplace, não de supermercados locais.');
   }
   const offersCount=needed.reduce((sum,item)=>sum+(data.results[item.id]?.offers.length||0),0);
   return <section className="panel feira-workspace">
@@ -89,7 +97,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
       {visible.map(item=>{
         const result=data.results[item.id];
         return <article className="feira-item" key={item.id}>
-          <div className="feira-item-main"><div><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><button type="button" className={item.need?'feira-need active':'feira-need'} onClick={()=>changeItem(item.id,{need:!item.need})}>{item.need?'Preciso comprar':'Tenho / não preciso'}</button><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
+          <div className="feira-item-main"><img className="feira-item-image" src={categoryImages[item.category]||categoryImages.Mercearia} alt={item.name} loading="lazy"/><div className="feira-item-info"><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><button type="button" className={item.need?'feira-need active':'feira-need'} onClick={()=>changeItem(item.id,{need:!item.need})}>{item.need?'Preciso comprar':'Tenho / não preciso'}</button><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
           {result&&<div className="feira-results">
             <div className="feira-result-heading"><span>{result.offers.length?result.offers.length+' oferta(s) no Mercado Livre':'Nenhuma oferta confirmada'}</span><small>Consulta: {new Date(result.checkedAt).toLocaleString('pt-BR')}</small></div>
             {result.offers.map((offer,index)=><div className="feira-offer" key={offer.url+'-'+index}>
@@ -104,13 +112,13 @@ export default function FeiraWorkspace({value,onChange}:Props){
     </div>
     <div className="feira-actions">
       <button className="primary" type="button" onClick={searchAll} disabled={busy}>{busy?<><RefreshCw size={16} className="feira-spin"/> Pesquisando {progress.done}/{progress.total}</>:<><Search size={16}/> Pesquisar todos os itens marcados ({needed.length})</>}</button>
-      <small>Pesquisa de preços públicos disponível no Mercado Livre. Amazon, Shopee e mercados locais abrem buscas diretas até que exista acesso autorizado a catálogo/preços.</small>
+      <small>Consulta automática de ofertas do Mercado Livre. Preços de Amazon, Shopee e supermercados locais dependem de acesso oficial aos catálogos dessas lojas.</small>
     </div>
     {busy&&<div className="feira-progress"><i style={{width:(progress.total?progress.done/progress.total*100:0)+'%'}}/></div>}
     {notice&&<p className="notice">{notice}</p>}
     <div className="feira-locations">
       <h3><MapPin size={17}/> Mercados para consultar perto do CEP {data.cep||'informado'}</h3>
-      <p className="muted">Os endereços e a disponibilidade de entrega precisam ser confirmados no mapa ou diretamente com cada loja. O CEP é usado como referência de busca, não como confirmação de frete.</p>
+      <p className="muted">Os endereços e a disponibilidade de entrega precisam ser confirmados no mapa ou diretamente com cada loja. Os links locais ainda não representam preços integrados. O CEP é usado como referência de busca, não como confirmação de frete.</p>
       <div>{localStores.map(store=><a key={store} href={mapsUrl(store+' supermercado perto de '+data.cep+', Coroa Vermelha, Santa Cruz Cabrália, Bahia')} target="_blank" rel="noreferrer"><b>{store}</b><span>Ver endereço e rota <ExternalLink size={12}/></span></a>)}</div>
     </div>
     {data.lastSearch&&<small className="feira-last-search"><CheckCircle2 size={13}/> Última pesquisa geral: {new Date(data.lastSearch).toLocaleString('pt-BR')}</small>}
@@ -124,6 +132,6 @@ export default function FeiraWorkspace({value,onChange}:Props){
         <p>Quando uma plataforma aprovar o acesso, o próximo passo é cadastrar suas credenciais em Vercel → projeto MOVIDA → Settings → Environment Variables e fazer um novo deploy. Nunca coloque chaves secretas no navegador.</p>
       </div>
     </details>
-    <div className="feira-disclaimer"><AlertCircle size={15}/><span>Os valores são anúncios públicos e podem mudar. Compare tamanho, marca, vendedor, frete e disponibilidade antes de decidir. O MOVIDA não realiza compras.</span></div>
+    <div className="feira-disclaimer"><AlertCircle size={15}/><span>As imagens são ilustrativas por categoria. Os valores são anúncios públicos do Mercado Livre e podem mudar. Compare tamanho, marca, vendedor, frete e disponibilidade antes de decidir. O MOVIDA não realiza compras.</span></div>
   </section>;
 }
