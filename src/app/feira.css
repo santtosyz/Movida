@@ -52,3 +52,11 @@
 .feira-locations a span{display:flex;align-items:center;gap:3px;color:var(--accent);font-size:9px}
 .shell[data-theme="dark"] .feira-settings input,.shell[data-theme="dark"] .feira-searchbar input{background:#202a27;color:var(--ink)}
 @media(max-width:650px){.feira-settings{grid-template-columns:1fr 1fr}.feira-settings>div:last-child{grid-column:1/-1}.feira-item-main{align-items:flex-start;flex-direction:column}.feira-item-actions{justify-content:flex-start}.feira-locations>div{grid-template-columns:1fr}}
+
+.feira-guide{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:12px}
+.feira-guide summary{cursor:pointer;font-size:12px;font-weight:700}
+.feira-guide-content{display:grid;gap:10px;padding-top:12px}
+.feira-guide-content article{display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:8px}
+.feira-guide-content article b{font-size:12px}
+.feira-guide-content article span,.feira-guide-content p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}
+.feira-guide-content article a{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:10px;font-weight:700;text-decoration:none}
