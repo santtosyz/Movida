@@ -114,6 +114,16 @@ export default function FeiraWorkspace({value,onChange}:Props){
       <div>{localStores.map(store=><a key={store} href={mapsUrl(store+' supermercado perto de '+data.cep+', Coroa Vermelha, Santa Cruz Cabrália, Bahia')} target="_blank" rel="noreferrer"><b>{store}</b><span>Ver endereço e rota <ExternalLink size={12}/></span></a>)}</div>
     </div>
     {data.lastSearch&&<small className="feira-last-search"><CheckCircle2 size={13}/> Última pesquisa geral: {new Date(data.lastSearch).toLocaleString('pt-BR')}</small>}
+    <details className="feira-guide">
+      <summary>Como ativar mais fontes de preços</summary>
+      <div className="feira-guide-content">
+        <article><b>Mercado Livre</b><span>Pesquisa pública já conectada nesta versão. Não precisa criar aplicação nem informar chave para consultar anúncios públicos.</span><a href="https://developers.mercadolivre.com.br/" target="_blank" rel="noreferrer">Documentação para desenvolvedores <ExternalLink size={11}/></a></article>
+        <article><b>Amazon</b><span>Para exibir preços diretamente no MOVIDA, é necessário ter acesso aprovado à API de associados/Creators API. Depois da aprovação, as credenciais devem ser cadastradas na Vercel, nunca compartilhadas no chat.</span><a href="https://associados.amazon.com.br/" target="_blank" rel="noreferrer">Amazon Associados <ExternalLink size={11}/></a></article>
+        <article><b>Shopee</b><span>O link de pesquisa já está disponível. A consulta automática de catálogo depende de acesso autorizado às ferramentas/API de parceiros ou afiliados. Cadastro de afiliado, sozinho, não garante acesso à API.</span><a href="https://affiliate.shopee.com.br/" target="_blank" rel="noreferrer">Shopee Afiliados <ExternalLink size={11}/></a></article>
+        <article><b>Supermercados locais</b><span>Não existe uma API única para Vipão, Cambuí, Mateus, Economart e Rondelli. Para mostrar preços automaticamente, cada loja precisa publicar catálogo/encarte acessível ou fornecer uma fonte autorizada. Por enquanto, os links abrem a busca específica por loja.</span><a href="https://www.google.com/maps" target="_blank" rel="noreferrer">Abrir Google Maps <ExternalLink size={11}/></a></article>
+        <p>Quando uma plataforma aprovar o acesso, o próximo passo é cadastrar suas credenciais em Vercel → projeto MOVIDA → Settings → Environment Variables e fazer um novo deploy. Nunca coloque chaves secretas no navegador.</p>
+      </div>
+    </details>
     <div className="feira-disclaimer"><AlertCircle size={15}/><span>Os valores são anúncios públicos e podem mudar. Compare tamanho, marca, vendedor, frete e disponibilidade antes de decidir. O MOVIDA não realiza compras.</span></div>
   </section>;
 }
