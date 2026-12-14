@@ -60,3 +60,11 @@
 .feira-guide-content article b{font-size:12px}
 .feira-guide-content article span,.feira-guide-content p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}
 .feira-guide-content article a{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:10px;font-weight:700;text-decoration:none}
+
+.feira-item-main{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:12px}
+.feira-item-image{width:68px;height:68px;object-fit:cover;border-radius:9px;background:var(--line);flex:none}
+.feira-item-info{display:grid;gap:5px;min-width:0}
+.feira-item-info b{font-size:13px}
+.feira-offer{align-items:center}
+.feira-offer img{object-fit:contain}
+@media(max-width:650px){.feira-item-main{display:flex;align-items:flex-start;flex-direction:row;flex-wrap:wrap}.feira-item-image{width:62px;height:62px}.feira-item-info{flex:1;min-width:calc(100% - 85px)}.feira-item-actions{width:100%;justify-content:flex-start}}
