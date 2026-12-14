@@ -1,0 +1,129 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import { Search, MapPin, ExternalLink, RefreshCw, CalendarDays, Wallet, ShoppingBasket, AlertCircle, CheckCircle2 } from 'lucide-react';
+
+type FeiraItem = { id:string; name:string; category:string; unit:string; need:boolean; quantity:number };
+type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string };
+type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string };
+export type FeiraData = { cep:string; purchaseDay:string; budget:number; items:FeiraItem[]; results:Record<string,FeiraResult>; lastSearch?:string };
+type Props = { value?:FeiraData; onChange:(value:FeiraData)=>void };
+
+const catalog:FeiraItem[] = [
+  ...['Arroz','Feijão carioca','Feijão preto','Macarrão','Farinha de trigo','Farinha de mandioca','Fubá','Açúcar','Sal','Óleo de soja','Azeite','Vinagre','Café','Leite','Molho de tomate','Extrato de tomate','Milho em conserva','Ervilha','Atum ou sardinha','Biscoito','Pão de forma','Aveia','Fermento','Tempero pronto','Alho','Cebola'].map(name=>({name,category:'Mercearia',unit:'unidade',need:false,quantity:1})),
+  ...['Frango','Carne bovina','Ovos','Linguiça','Peixe'].map(name=>({name,category:'Proteínas',unit:'kg / bandeja',need:false,quantity:1})),
+  ...['Tomate','Batata','Cenoura','Alface','Banana','Maçã','Laranja','Limão'].map(name=>({name,category:'Hortifruti',unit:'kg / unidade',need:false,quantity:1})),
+  ...['Queijo','Margarina','Manteiga','Iogurte','Requeijão'].map(name=>({name,category:'Laticínios',unit:'unidade',need:false,quantity:1})),
+  ...['Detergente','Esponja','Sabão em pó','Amaciante','Água sanitária','Desinfetante','Desengordurante','Saco de lixo','Papel-toalha','Papel higiênico'].map(name=>({name,category:'Limpeza',unit:'unidade',need:false,quantity:1})),
+  ...['Creme dental','Sabonete','Shampoo','Condicionador','Desodorante','Fio dental','Absorvente'].map(name=>({name,category:'Higiene',unit:'unidade',need:false,quantity:1}))
+].map((item,i)=>({...item,id:'feira-'+(i+1)}));
+
+const initial:FeiraData = { cep:'45807-000', purchaseDay:'15', budget:0, items:catalog, results:{} };
+const brl=(value:number)=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const mapsUrl=(query:string)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
+const searchUrl=(store:string,query:string)=>{
+  const q=encodeURIComponent(query);
+  if(store==='Amazon')return 'https://www.amazon.com.br/s?k='+q;
+  if(store==='Shopee')return 'https://shopee.com.br/search?keyword='+q;
+  if(store==='Mercado Livre')return 'https://lista.mercadolivre.com.br/'+q;
+  return 'https://www.google.com/search?q='+encodeURIComponent(query+' '+store+' preço');
+};
+const localStores=['Cambuí','Vipão','Mix Mateus','Economart','Rondelli'];
+
+export default function FeiraWorkspace({value,onChange}:Props){
+  const data=value||initial;
+  const [filter,setFilter]=useState('Todos');
+  const [search,setSearch]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [progress,setProgress]=useState({done:0,total:0});
+  const [notice,setNotice]=useState('');
+  useEffect(()=>{if(!value)onChange(initial)},[value,onChange]);
+  const categories=useMemo(()=>['Todos',...Array.from(new Set(data.items.map(x=>x.category)))], [data.items]);
+  const visible=data.items.filter(item=>(filter==='Todos'||item.category===filter)&&item.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
+  const needed=data.items.filter(item=>item.need);
+  const update=(patch:Partial<FeiraData>)=>onChange({...data,...patch});
+  const changeItem=(id:string,patch:Partial<FeiraItem>)=>update({items:data.items.map(item=>item.id===id?{...item,...patch}:item)});
+  async function searchAll(){
+    if(!needed.length){setNotice('Marque primeiro os produtos que precisa comprar.');return}
+    setBusy(true);setNotice('');setProgress({done:0,total:needed.length});
+    const next={...data.results};
+    let cursor=0;
+    const workers=Array.from({length:Math.min(4,needed.length)},async()=>{
+      while(cursor<needed.length){
+        const index=cursor++;
+        const item=needed[index];
+        try{
+          const response=await fetch('/api/feira/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:item.name,unit:item.unit}),cache:'no-store'});
+          const payload=await response.json();
+          if(!response.ok)throw new Error(payload.error||'Fonte temporariamente indisponível.');
+          next[item.id]={query:item.name,offers:payload.offers||[],checkedAt:new Date().toISOString(),error:payload.error};
+        }catch(error){
+          next[item.id]={query:item.name,offers:[],checkedAt:new Date().toISOString(),error:error instanceof Error?error.message:'Falha na consulta.'};
+        }
+        setProgress(p=>({...p,done:p.done+1}));
+        update({results:{...next}});
+      }
+    });
+    await Promise.all(workers);
+    update({results:next,lastSearch:new Date().toISOString()});
+    setBusy(false);
+    const found=needed.filter(item=>(next[item.id]?.offers||[]).length>0).length;
+    setNotice('Pesquisa concluída: '+found+' de '+needed.length+' itens tiveram ofertas encontradas no Mercado Livre. Para as demais lojas, consulte os resultados pelos links de pesquisa.');
+  }
+  const offersCount=needed.reduce((sum,item)=>sum+(data.results[item.id]?.offers.length||0),0);
+  return <section className="panel feira-workspace">
+    <div className="section-title"><div><p className="eyebrow">COMPRAS DO MÊS</p><h2>Feira da Casa</h2></div><span><ShoppingBasket size={16}/> Comparador</span></div>
+    <p className="muted">Marque o que precisa comprar. O MOVIDA pesquisa os itens em sequência e reúne ofertas encontradas, links de consulta e locais próximos. Não há carrinho nem pagamento dentro do aplicativo.</p>
+    <div className="feira-settings">
+      <div><label><MapPin size={14}/> CEP de referência</label><input value={data.cep} onChange={e=>update({cep:e.target.value})} maxLength={9} placeholder="45807-000"/></div>
+      <div><label><CalendarDays size={14}/> Dia da compra</label><input type="number" min="1" max="31" value={data.purchaseDay} onChange={e=>update({purchaseDay:e.target.value})}/></div>
+      <div><label><Wallet size={14}/> Orçamento (R$)</label><input type="number" min="0" step="0.01" value={data.budget||''} onChange={e=>update({budget:Number(e.target.value)})} placeholder="Opcional"/></div>
+    </div>
+    <div className="feira-summary">
+      <div><strong>{data.items.length}</strong><small>itens no catálogo</small></div>
+      <div><strong>{needed.length}</strong><small>preciso comprar</small></div>
+      <div><strong>{offersCount}</strong><small>ofertas encontradas</small></div>
+    </div>
+    <div className="feira-searchbar"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar arroz, detergente, creme dental..."/></div>
+    <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
+    <div className="feira-list">
+      {visible.map(item=>{
+        const result=data.results[item.id];
+        return <article className="feira-item" key={item.id}>
+          <div className="feira-item-main"><div><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><button type="button" className={item.need?'feira-need active':'feira-need'} onClick={()=>changeItem(item.id,{need:!item.need})}>{item.need?'Preciso comprar':'Tenho / não preciso'}</button><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
+          {result&&<div className="feira-results">
+            <div className="feira-result-heading"><span>{result.offers.length?result.offers.length+' oferta(s) no Mercado Livre':'Nenhuma oferta confirmada'}</span><small>Consulta: {new Date(result.checkedAt).toLocaleString('pt-BR')}</small></div>
+            {result.offers.map((offer,index)=><div className="feira-offer" key={offer.url+'-'+index}>
+              {offer.image?<img src={offer.image} alt="" loading="lazy"/>:<span className="feira-no-image">📦</span>}
+              <div><b>{offer.title}</b><small>{offer.seller||offer.source}</small>{offer.price!==null&&<strong>{brl(offer.price)}</strong>}<a href={offer.url} target="_blank" rel="noreferrer">Ver anúncio <ExternalLink size={12}/></a></div>
+            </div>)}
+            {result.error&&<small className="feira-error">{result.error}</small>}
+          </div>}
+          {item.need&&<div className="feira-source-links"><span>Pesquisar também:</span>{['Amazon','Shopee','Mercado Livre'].map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}{localStores.map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}</div>}
+        </article>
+      })}
+    </div>
+    <div className="feira-actions">
+      <button className="primary" type="button" onClick={searchAll} disabled={busy}>{busy?<><RefreshCw size={16} className="feira-spin"/> Pesquisando {progress.done}/{progress.total}</>:<><Search size={16}/> Pesquisar todos os itens marcados ({needed.length})</>}</button>
+      <small>Pesquisa de preços públicos disponível no Mercado Livre. Amazon, Shopee e mercados locais abrem buscas diretas até que exista acesso autorizado a catálogo/preços.</small>
+    </div>
+    {busy&&<div className="feira-progress"><i style={{width:(progress.total?progress.done/progress.total*100:0)+'%'}}/></div>}
+    {notice&&<p className="notice">{notice}</p>}
+    <div className="feira-locations">
+      <h3><MapPin size={17}/> Mercados para consultar perto do CEP {data.cep||'informado'}</h3>
+      <p className="muted">Os endereços e a disponibilidade de entrega precisam ser confirmados no mapa ou diretamente com cada loja. O CEP é usado como referência de busca, não como confirmação de frete.</p>
+      <div>{localStores.map(store=><a key={store} href={mapsUrl(store+' supermercado perto de '+data.cep+', Coroa Vermelha, Santa Cruz Cabrália, Bahia')} target="_blank" rel="noreferrer"><b>{store}</b><span>Ver endereço e rota <ExternalLink size={12}/></span></a>)}</div>
+    </div>
+    {data.lastSearch&&<small className="feira-last-search"><CheckCircle2 size={13}/> Última pesquisa geral: {new Date(data.lastSearch).toLocaleString('pt-BR')}</small>}
+    <details className="feira-guide">
+      <summary>Como ativar mais fontes de preços</summary>
+      <div className="feira-guide-content">
+        <article><b>Mercado Livre</b><span>Pesquisa pública já conectada nesta versão. Não precisa criar aplicação nem informar chave para consultar anúncios públicos.</span><a href="https://developers.mercadolivre.com.br/" target="_blank" rel="noreferrer">Documentação para desenvolvedores <ExternalLink size={11}/></a></article>
+        <article><b>Amazon</b><span>Para exibir preços diretamente no MOVIDA, é necessário ter acesso aprovado à API de associados/Creators API. Depois da aprovação, as credenciais devem ser cadastradas na Vercel, nunca compartilhadas no chat.</span><a href="https://associados.amazon.com.br/" target="_blank" rel="noreferrer">Amazon Associados <ExternalLink size={11}/></a></article>
+        <article><b>Shopee</b><span>O link de pesquisa já está disponível. A consulta automática de catálogo depende de acesso autorizado às ferramentas/API de parceiros ou afiliados. Cadastro de afiliado, sozinho, não garante acesso à API.</span><a href="https://affiliate.shopee.com.br/" target="_blank" rel="noreferrer">Shopee Afiliados <ExternalLink size={11}/></a></article>
+        <article><b>Supermercados locais</b><span>Não existe uma API única para Vipão, Cambuí, Mateus, Economart e Rondelli. Para mostrar preços automaticamente, cada loja precisa publicar catálogo/encarte acessível ou fornecer uma fonte autorizada. Por enquanto, os links abrem a busca específica por loja.</span><a href="https://www.google.com/maps" target="_blank" rel="noreferrer">Abrir Google Maps <ExternalLink size={11}/></a></article>
+        <p>Quando uma plataforma aprovar o acesso, o próximo passo é cadastrar suas credenciais em Vercel → projeto MOVIDA → Settings → Environment Variables e fazer um novo deploy. Nunca coloque chaves secretas no navegador.</p>
+      </div>
+    </details>
+    <div className="feira-disclaimer"><AlertCircle size={15}/><span>Os valores são anúncios públicos e podem mudar. Compare tamanho, marca, vendedor, frete e disponibilidade antes de decidir. O MOVIDA não realiza compras.</span></div>
+  </section>;
+}
