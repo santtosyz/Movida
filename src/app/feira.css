@@ -131,3 +131,7 @@
 .feira-price-history>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px}
 .feira-price-history>div b{color:var(--ink);font-size:12px}
 .feira-price-history>div span{color:var(--muted);text-align:right;font-size:9px}
+
+.feira-error-block{display:grid;gap:7px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+.feira-error-block>a{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;color:var(--accent);font-size:11px;font-weight:700;text-decoration:none}
+.feira-error-block>a:hover{text-decoration:underline}
