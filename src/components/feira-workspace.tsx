@@ -2,14 +2,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, MapPin, ExternalLink, RefreshCw, CalendarDays, Wallet, ShoppingBasket, AlertCircle, CheckCircle2 } from 'lucide-react';
 
-type FeiraItem = { id:string; name:string; category:string; unit:string; need:boolean; quantity:number };
+type ItemStatus = 'tenho' | 'nao_tenho' | 'preciso_comprar';
+type FeiraItem = { id:string; name:string; category:string; unit:string; status?:ItemStatus; need?:boolean; quantity:number };
 type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string; location?:string; condition?:string; freeShipping?:boolean };
 type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string };
 export type FeiraData = { cep:string; purchaseDay:string; budget:number; items:FeiraItem[]; results:Record<string,FeiraResult>; lastSearch?:string };
 type Props = { value?:FeiraData; onChange:(value:FeiraData)=>void };
 
 const catalog:FeiraItem[] = [
-  ...['Arroz','Feijão carioca','Feijão preto','Macarrão','Farinha de trigo','Farinha de mandioca','Fubá','Açúcar','Sal','Óleo de soja','Azeite','Vinagre','Café','Leite','Molho de tomate','Extrato de tomate','Milho em conserva','Ervilha','Atum ou sardinha','Biscoito','Pão de forma','Aveia','Fermento','Tempero pronto','Alho','Cebola'].map(name=>({name,category:'Mercearia',unit:'unidade',need:false,quantity:1})),
+  ...['Arroz','Feijão carioca','Feijão preto','Macarrão','Farinha de trigo','Farinha de mandioca','Fubá','Açúcar','Sal','Óleo de soja','Azeite','Vinagre','Café','Leite','Molho de tomate','Extrato de tomate','Milho em conserva','Ervilha','Atum ou sardinha','Biscoito','Pão de forma','Aveia','Fermento','Tempero pronto','Alho','Cebola'].map(name=>({name,category:'Mercearia',unit:'unidade',status:'nao_tenho',quantity:1})),
   ...['Frango','Carne bovina','Ovos','Linguiça','Peixe'].map(name=>({name,category:'Proteínas',unit:'kg / bandeja',need:false,quantity:1})),
   ...['Tomate','Batata','Cenoura','Alface','Banana','Maçã','Laranja','Limão'].map(name=>({name,category:'Hortifruti',unit:'kg / unidade',need:false,quantity:1})),
   ...['Queijo','Margarina','Manteiga','Iogurte','Requeijão'].map(name=>({name,category:'Laticínios',unit:'unidade',need:false,quantity:1})),
@@ -40,18 +41,21 @@ const localStores=['Cambuí','Vipão','Mix Mateus','Economart','Rondelli'];
 export default function FeiraWorkspace({value,onChange}:Props){
   const data=value||initial;
   const [filter,setFilter]=useState('Todos');
+  const [statusFilter,setStatusFilter]=useState<ItemStatus>('preciso_comprar');
   const [search,setSearch]=useState('');
   const [busy,setBusy]=useState(false);
   const [progress,setProgress]=useState({done:0,total:0});
   const [notice,setNotice]=useState('');
   useEffect(()=>{if(!value)onChange(initial)},[value,onChange]);
-  const categories=useMemo(()=>['Todos',...Array.from(new Set(data.items.map(x=>x.category)))], [data.items]);
-  const visible=data.items.filter(item=>(filter==='Todos'||item.category===filter)&&item.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
-  const needed=data.items.filter(item=>item.need);
+  const items=useMemo(()=>data.items.map(item=>({...item,status:item.status||(item.need?'preciso_comprar':'nao_tenho')} as FeiraItem)),[data.items]);
+  const categories=useMemo(()=>['Todos',...Array.from(new Set(items.map(x=>x.category)))], [items]);
+  const visible=items.filter(item=>item.status===statusFilter&&(filter==='Todos'||item.category===filter)&&item.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
+  const needed=items.filter(item=>item.status==='preciso_comprar');
+  const statusCounts={tenho:items.filter(item=>item.status==='tenho').length,nao_tenho:items.filter(item=>item.status==='nao_tenho').length,preciso_comprar:needed.length};
   const update=(patch:Partial<FeiraData>)=>onChange({...data,...patch});
-  const changeItem=(id:string,patch:Partial<FeiraItem>)=>update({items:data.items.map(item=>item.id===id?{...item,...patch}:item)});
+  const changeItem=(id:string,patch:Partial<FeiraItem>)=>update({items:items.map(item=>item.id===id?{...item,...patch,need:undefined}:item)});
   async function searchAll(){
-    if(!needed.length){setNotice('Marque primeiro os produtos que precisa comprar.');return}
+    if(!needed.length){setNotice('Coloque primeiro algum produto na situação Preciso comprar.');return}
     setBusy(true);setNotice('');setProgress({done:0,total:needed.length});
     const next={...data.results};
     let cursor=0;
@@ -80,16 +84,19 @@ export default function FeiraWorkspace({value,onChange}:Props){
   const offersCount=needed.reduce((sum,item)=>sum+(data.results[item.id]?.offers.length||0),0);
   return <section className="panel feira-workspace">
     <div className="section-title"><div><p className="eyebrow">COMPRAS DO MÊS</p><h2>Feira da Casa</h2></div><span><ShoppingBasket size={16}/> Comparador</span></div>
-    <p className="muted">Marque o que precisa comprar. O MOVIDA pesquisa os itens em sequência e reúne ofertas encontradas, links de consulta e locais próximos. Não há carrinho nem pagamento dentro do aplicativo.</p>
+    <p className="muted">Organize cada produto em Tenho, Não tenho ou Preciso comprar. O MOVIDA pesquisa os itens da aba de compra em sequência e reúne ofertas encontradas, links de consulta e locais próximos. Não há carrinho nem pagamento dentro do aplicativo.</p>
     <div className="feira-settings">
       <div><label><MapPin size={14}/> CEP de referência</label><input value={data.cep} onChange={e=>update({cep:e.target.value})} maxLength={9} placeholder="45807-000"/></div>
       <div><label><CalendarDays size={14}/> Dia da compra</label><input type="number" min="1" max="31" value={data.purchaseDay} onChange={e=>update({purchaseDay:e.target.value})}/></div>
       <div><label><Wallet size={14}/> Orçamento (R$)</label><input type="number" min="0" step="0.01" value={data.budget||''} onChange={e=>update({budget:Number(e.target.value)})} placeholder="Opcional"/></div>
     </div>
     <div className="feira-summary">
-      <div><strong>{data.items.length}</strong><small>itens no catálogo</small></div>
+      <div><strong>{items.length}</strong><small>itens no catálogo</small></div>
       <div><strong>{needed.length}</strong><small>preciso comprar</small></div>
       <div><strong>{offersCount}</strong><small>ofertas encontradas</small></div>
+    </div>
+    <div className="feira-status-tabs" role="tablist" aria-label="Filtrar itens por situação">
+      {([{id:'tenho',label:'Tenho',count:statusCounts.tenho},{id:'nao_tenho',label:'Não tenho',count:statusCounts.nao_tenho},{id:'preciso_comprar',label:'Preciso comprar',count:statusCounts.preciso_comprar}] as const).map(tab=><button type="button" role="tab" aria-selected={statusFilter===tab.id} key={tab.id} className={statusFilter===tab.id?'selected':''} onClick={()=>setStatusFilter(tab.id)}><span>{tab.label}</span><b>{tab.count}</b></button>)}
     </div>
     <div className="feira-searchbar"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar arroz, detergente, creme dental..."/></div>
     <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
@@ -97,7 +104,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
       {visible.map(item=>{
         const result=data.results[item.id];
         return <article className="feira-item" key={item.id}>
-          <div className="feira-item-main"><img className="feira-item-image" src={categoryImages[item.category]||categoryImages.Mercearia} alt={item.name} loading="lazy"/><div className="feira-item-info"><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><button type="button" className={item.need?'feira-need active':'feira-need'} onClick={()=>changeItem(item.id,{need:!item.need})}>{item.need?'Preciso comprar':'Tenho / não preciso'}</button><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
+          <div className="feira-item-main"><img className="feira-item-image" src={categoryImages[item.category]||categoryImages.Mercearia} alt={item.name} loading="lazy"/><div className="feira-item-info"><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><label className="feira-status-select">Situação <select value={item.status} onChange={e=>changeItem(item.id,{status:e.target.value as ItemStatus})}><option value="tenho">Tenho</option><option value="nao_tenho">Não tenho</option><option value="preciso_comprar">Preciso comprar</option></select></label><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
           {result&&<div className="feira-results">
             <div className="feira-result-heading"><span>{result.offers.length?result.offers.length+' oferta(s) no Mercado Livre':'Nenhuma oferta confirmada'}</span><small>Consulta: {new Date(result.checkedAt).toLocaleString('pt-BR')}</small></div>
             {result.offers.map((offer,index)=><div className="feira-offer" key={offer.url+'-'+index}>
@@ -106,7 +113,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
             </div>)}
             {result.error&&<small className="feira-error">{result.error}</small>}
           </div>}
-          {item.need&&<div className="feira-source-links"><span>Pesquisar também:</span>{['Amazon','Shopee','Mercado Livre'].map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}{localStores.map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}</div>}
+          {item.status==='preciso_comprar'&&<div className="feira-source-links"><span>Pesquisar também:</span>{['Amazon','Shopee','Mercado Livre'].map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}{localStores.map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}</div>}
         </article>
       })}
     </div>
