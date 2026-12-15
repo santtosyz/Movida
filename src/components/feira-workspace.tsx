@@ -34,9 +34,10 @@ const searchUrl=(store:string,query:string)=>{
   if(store==='Amazon')return 'https://www.amazon.com.br/s?k='+q;
   if(store==='Shopee')return 'https://shopee.com.br/search?keyword='+q;
   if(store==='Mercado Livre')return 'https://lista.mercadolivre.com.br/'+q;
+  if(store==='Cambuí')return 'https://www.cambuisupermercados.com.br/';
   return 'https://www.google.com/search?q='+encodeURIComponent(query+' '+store+' preço');
 };
-const localStores=['Cambuí','Vipão','Mix Mateus','Economart','Rondelli'];
+const localStores=['Cambuí'];
 
 export default function FeiraWorkspace({value,onChange}:Props){
   const data=value||initial;
