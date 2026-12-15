@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, MapPin, ExternalLink, RefreshCw, CalendarDays, Wallet, ShoppingBasket, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 type ItemStatus = 'tenho' | 'nao_tenho' | 'preciso_comprar';
-type FeiraItem = { id:string; name:string; category:string; unit:string; status?:ItemStatus; need?:boolean; quantity:number };
+type FeiraItem = { id:string; name:string; category:string; unit:string; status?:ItemStatus; need?:boolean; quantity:number; searchTerm?:string };
 type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string; location?:string; condition?:string; freeShipping?:boolean };
-type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string };
+type FeiraPricePoint = { price:number; title:string; source:string; url:string; checkedAt:string };
+type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string; priceHistory?:FeiraPricePoint[] };
 export type FeiraData = { cep:string; purchaseDay:string; budget:number; items:FeiraItem[]; results:Record<string,FeiraResult>; lastSearch?:string };
 type Props = { value?:FeiraData; onChange:(value:FeiraData)=>void };
 
@@ -65,12 +66,16 @@ export default function FeiraWorkspace({value,onChange}:Props){
         const index=cursor++;
         const item=needed[index];
         try{
-          const response=await fetch('/api/feira/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:item.name,unit:item.unit}),cache:'no-store'});
+          const response=await fetch('/api/feira/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:item.searchTerm?.trim()||item.name,unit:item.unit}),cache:'no-store'});
           const payload=await response.json();
           if(!response.ok)throw new Error(payload.error||'Fonte temporariamente indisponível.');
-          next[item.id]={query:item.name,offers:payload.offers||[],checkedAt:new Date().toISOString(),error:payload.error};
+          const checkedAt=typeof payload.checkedAt==='string'?payload.checkedAt:new Date().toISOString();
+          const offers=Array.isArray(payload.offers)?payload.offers as FeiraOffer[]:[];
+          const previous=next[item.id]?.priceHistory||[];
+          const points=offers.filter(offer=>typeof offer.price==='number'&&offer.price>0).map(offer=>({price:offer.price as number,title:offer.title,source:offer.source||'Mercado Livre',url:offer.url,checkedAt}));
+          next[item.id]={query:item.searchTerm?.trim()||item.name,offers,checkedAt,error:payload.error,priceHistory:[...previous,...points].slice(-60)};
         }catch(error){
-          next[item.id]={query:item.name,offers:[],checkedAt:new Date().toISOString(),error:error instanceof Error?error.message:'Falha na consulta.'};
+          next[item.id]={...next[item.id],query:item.searchTerm?.trim()||item.name,offers:[],checkedAt:new Date().toISOString(),error:error instanceof Error?error.message:'Falha na consulta.'};
         }
         setProgress(p=>({...p,done:p.done+1}));
         update({results:{...next}});
@@ -107,7 +112,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
       {visible.map(item=>{
         const result=data.results[item.id];
         return <article className="feira-item" key={item.id}>
-          <div className="feira-item-main"><img className="feira-item-image" src={categoryImages[item.category]||categoryImages.Mercearia} alt={item.name} loading="lazy"/><div className="feira-item-info"><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><label className="feira-status-select">Situação <select value={item.status} onChange={e=>changeItem(item.id,{status:e.target.value as ItemStatus})}><option value="tenho">Tenho</option><option value="nao_tenho">Não tenho</option><option value="preciso_comprar">Preciso comprar</option></select></label><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
+          <div className="feira-item-main"><img className="feira-item-image" src={categoryImages[item.category]||categoryImages.Mercearia} alt={item.name} loading="lazy"/><div className="feira-item-info"><b>{item.name}</b><small>{item.category} · {item.unit}</small><label className="feira-search-detail">Busca específica<input value={item.searchTerm||''} onChange={e=>changeItem(item.id,{searchTerm:e.target.value})} placeholder="Marca, peso, tamanho ou versão"/></label></div><div className="feira-item-actions"><label className="feira-status-select">Situação <select value={item.status} onChange={e=>changeItem(item.id,{status:e.target.value as ItemStatus})}><option value="tenho">Tenho</option><option value="nao_tenho">Não tenho</option><option value="preciso_comprar">Preciso comprar</option></select></label><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
           {result&&<div className="feira-results">
             <div className="feira-result-heading"><span>{result.offers.length?result.offers.length+' oferta(s) no Mercado Livre':'Nenhuma oferta confirmada'}</span><small>Consulta: {new Date(result.checkedAt).toLocaleString('pt-BR')}</small></div>
             {result.offers.map((offer,index)=><div className="feira-offer" key={offer.url+'-'+index}>
@@ -115,6 +120,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
               <div><b>{offer.title}</b><small>{[offer.seller||offer.source,offer.location,offer.condition,offer.freeShipping?'Frete grátis':null].filter(Boolean).join(' · ')}</small>{offer.price!==null&&<strong>{brl(offer.price)}</strong>}<a href={offer.url} target="_blank" rel="noreferrer">Ver anúncio <ExternalLink size={12}/></a></div>
             </div>)}
             {result.error&&<small className="feira-error">{result.error}</small>}
+            {(result.priceHistory||[]).length>0&&<details className="feira-price-history"><summary>Histórico de preços ({result.priceHistory!.length} registros)</summary>{result.priceHistory!.slice().reverse().map((point,index)=><div key={point.url+'-'+point.checkedAt+'-'+index}><b>{brl(point.price)}</b><span>{point.source} · {new Date(point.checkedAt).toLocaleString('pt-BR')}</span></div>)}</details>
           </div>}
           {item.status==='preciso_comprar'&&<div className="feira-source-links"><span>Pesquisar também:</span>{['Amazon','Shopee','Mercado Livre'].map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}{localStores.map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}</div>}
         </article>
@@ -129,8 +135,8 @@ export default function FeiraWorkspace({value,onChange}:Props){
     {notice&&<p className="notice">{notice}</p>}
     <div className="feira-locations">
       <h3><MapPin size={17}/> Mercados para consultar perto do CEP {data.cep||'informado'}</h3>
-      <p className="muted">Os endereços e a disponibilidade de entrega precisam ser confirmados no mapa ou diretamente com cada loja. Os links locais ainda não representam preços integrados. O CEP é usado como referência de busca, não como confirmação de frete.</p>
-      <div>{localStores.map(store=><a key={store} href={mapsUrl(store+' supermercado perto de '+data.cep+', Coroa Vermelha, Santa Cruz Cabrália, Bahia')} target="_blank" rel="noreferrer"><b>{store}</b><span>Ver endereço e rota <ExternalLink size={12}/></span></a>)}</div>
+      <p className="muted">O Cambuí é a primeira loja em validação. O preço só aparecerá como integrado quando a consulta automática estiver funcionando e a fonte for confirmada. O endereço abaixo foi exibido pelo próprio catálogo na tela do produto enviada.</p>
+      <div>{localStores.map(store=><a key={store} href={mapsUrl('Cambuí Supermercados, Rodovia BR-367, 77, Santa Cruz Cabrália, Bahia')} target="_blank" rel="noreferrer"><b>{store}</b><span>Rodovia BR-367, 77 · Ver mapa <ExternalLink size={12}/></span></a>)}</div>
     </div>
     {data.lastSearch&&<small className="feira-last-search"><CheckCircle2 size={13}/> Última pesquisa geral: {new Date(data.lastSearch).toLocaleString('pt-BR')}</small>}
     <details className="feira-guide">
@@ -139,10 +145,10 @@ export default function FeiraWorkspace({value,onChange}:Props){
         <article><b>Mercado Livre</b><span>Pesquisa pública já conectada nesta versão. Não precisa criar aplicação nem informar chave para consultar anúncios públicos.</span><a href="https://developers.mercadolivre.com.br/" target="_blank" rel="noreferrer">Documentação para desenvolvedores <ExternalLink size={11}/></a></article>
         <article><b>Amazon</b><span>Para exibir preços diretamente no MOVIDA, é necessário ter acesso aprovado à API de associados/Creators API. Depois da aprovação, as credenciais devem ser cadastradas na Vercel, nunca compartilhadas no chat.</span><a href="https://associados.amazon.com.br/" target="_blank" rel="noreferrer">Amazon Associados <ExternalLink size={11}/></a></article>
         <article><b>Shopee</b><span>O link de pesquisa já está disponível. A consulta automática de catálogo depende de acesso autorizado às ferramentas/API de parceiros ou afiliados. Cadastro de afiliado, sozinho, não garante acesso à API.</span><a href="https://affiliate.shopee.com.br/" target="_blank" rel="noreferrer">Shopee Afiliados <ExternalLink size={11}/></a></article>
-        <article><b>Supermercados locais</b><span>Não existe uma API única para Vipão, Cambuí, Mateus, Economart e Rondelli. Para mostrar preços automaticamente, cada loja precisa publicar catálogo/encarte acessível ou fornecer uma fonte autorizada. Por enquanto, os links abrem a busca específica por loja.</span><a href="https://www.google.com/maps" target="_blank" rel="noreferrer">Abrir Google Maps <ExternalLink size={11}/></a></article>
+        <article><b>Cambuí</b><span>Primeiro catálogo em validação. O site exibe nome, preço, imagem e endereço da unidade, mas a captura automática ainda depende de identificar como o catálogo entrega esses dados ao navegador. Não exibimos preço local sem validação.</span><a href="https://www.cambuisupermercados.com.br/produto/176/macarrao-instataneo-nissin-74g-nosso-sabor-carne" target="_blank" rel="noreferrer">Abrir produto de teste <ExternalLink size={11}/></a></article>
         <p>Quando uma plataforma aprovar o acesso, o próximo passo é cadastrar suas credenciais em Vercel → projeto MOVIDA → Settings → Environment Variables e fazer um novo deploy. Nunca coloque chaves secretas no navegador.</p>
       </div>
     </details>
-    <div className="feira-disclaimer"><AlertCircle size={15}/><span>As imagens são ilustrativas por categoria. Os valores são anúncios públicos do Mercado Livre e podem mudar. Compare tamanho, marca, vendedor, frete e disponibilidade antes de decidir. O MOVIDA não realiza compras.</span></div>
+    <div className="feira-disclaimer"><AlertCircle size={15}/><span>As imagens do catálogo são ilustrativas por categoria até haver imagem específica da fonte. Os preços do Mercado Livre são anúncios de marketplace, não preços de supermercado. O histórico registra as consultas realizadas pelo MOVIDA; compare marca, tamanho, vendedor, frete e disponibilidade. O MOVIDA não realiza compras.</span></div>
   </section>;
 }
