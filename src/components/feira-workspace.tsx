@@ -120,7 +120,17 @@ export default function FeiraWorkspace({value,onChange}:Props){
               <div><b>{offer.title}</b><small>{[offer.seller||offer.source,offer.location,offer.condition,offer.freeShipping?'Frete grátis':null].filter(Boolean).join(' · ')}</small>{offer.price!==null&&<strong>{brl(offer.price)}</strong>}<a href={offer.url} target="_blank" rel="noreferrer">Ver anúncio <ExternalLink size={12}/></a></div>
             </div>)}
             {result.error&&<small className="feira-error">{result.error}</small>}
-            {(result.priceHistory||[]).length>0&&<details className="feira-price-history"><summary>Histórico de preços ({result.priceHistory!.length} registros)</summary>{result.priceHistory!.slice().reverse().map((point,index)=><div key={point.url+'-'+point.checkedAt+'-'+index}><b>{brl(point.price)}</b><span>{point.source} · {new Date(point.checkedAt).toLocaleString('pt-BR')}</span></div>)}</details>
+            {result.priceHistory && result.priceHistory.length > 0 ? (
+              <details className="feira-price-history">
+                <summary>Histórico de preços ({result.priceHistory.length} registros)</summary>
+                {result.priceHistory.slice().reverse().map((point,index) => (
+                  <div key={point.url + '-' + point.checkedAt + '-' + index}>
+                    <b>{brl(point.price)}</b>
+                    <span>{point.source} · {new Date(point.checkedAt).toLocaleString('pt-BR')}</span>
+                  </div>
+                ))}
+              </details>
+            ) : null}
           </div>}
           {item.status==='preciso_comprar'&&<div className="feira-source-links"><span>Pesquisar também:</span>{['Amazon','Shopee','Mercado Livre'].map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}{localStores.map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}</div>}
         </article>
