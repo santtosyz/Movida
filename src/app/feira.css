@@ -77,3 +77,48 @@
 .feira-status-select{display:grid!important;gap:4px!important;color:var(--muted);font-size:10px}
 .feira-status-select select{max-width:155px;border:1px solid var(--line);border-radius:7px;padding:7px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
 @media(max-width:520px){.feira-status-tabs{grid-template-columns:1fr}.feira-status-tabs button{padding:9px 11px}}
+
+/* Feira da Casa 0.9.1: inventário mais claro */
+.feira-workspace{gap:18px}
+.feira-summary>div{padding:14px 15px;border-radius:13px;box-shadow:0 3px 12px rgba(20,35,28,.035)}
+.feira-status-tabs{gap:10px}
+.feira-status-tabs button{position:relative;justify-content:flex-start;min-height:72px;padding:12px 13px;border-radius:13px;gap:10px;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.feira-status-tabs button:hover{transform:translateY(-1px);border-color:var(--accent)}
+.feira-status-tabs button .feira-tab-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:10px;background:var(--line);font-size:16px;font-weight:800}
+.feira-status-tabs button.selected .feira-tab-icon{background:rgba(255,255,255,.18);color:white}
+.feira-tab-copy{display:grid;gap:3px;min-width:0;flex:1}
+.feira-tab-copy strong{font-size:12px}
+.feira-tab-copy small{font-size:9px;line-height:1.3;opacity:.78}
+.feira-status-tabs button b{margin-left:auto;min-width:25px;height:25px}
+.feira-list-toolbar{display:grid;gap:10px}
+.feira-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.feira-list-heading>div{display:grid;gap:3px}
+.feira-list-heading strong{font-size:13px}
+.feira-list-heading small,.feira-list-heading>span{font-size:10px;color:var(--muted)}
+.feira-list-heading>span{padding:5px 9px;border-radius:30px;background:var(--line);white-space:nowrap}
+.feira-filters{padding:2px 0 5px}
+.feira-filters button{padding:7px 12px;transition:background .15s ease,border-color .15s ease}
+.feira-item{border-radius:13px;padding:13px;box-shadow:0 2px 9px rgba(20,35,28,.025);transition:border-color .15s ease,transform .15s ease}
+.feira-item:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.feira-item-main{grid-template-columns:64px minmax(0,1fr) minmax(160px,auto);gap:12px}
+.feira-item-image{width:64px;height:64px;border-radius:11px}
+.feira-item-info b{font-size:13px;line-height:1.3}
+.feira-item-actions{gap:12px}
+.feira-status-select select{min-width:128px}
+.feira-empty{display:grid;justify-items:center;gap:7px;padding:30px 16px;border:1px dashed var(--line);border-radius:13px;text-align:center;color:var(--muted)}
+.feira-empty>span{font-size:26px}
+.feira-empty strong{font-size:13px;color:var(--ink)}
+.feira-empty small{max-width:270px;font-size:10px;line-height:1.5}
+.feira-source-links{padding-top:9px;border-top:1px solid var(--line)}
+.feira-results{background:color-mix(in srgb,var(--paper) 88%,var(--line));border-radius:10px;padding:10px}
+@media(max-width:650px){
+ .feira-status-tabs{grid-template-columns:1fr}
+ .feira-status-tabs button{min-height:62px}
+ .feira-item-main{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:start}
+ .feira-item-image{width:56px;height:56px}
+ .feira-item-info{min-width:0}
+ .feira-item-actions{grid-column:1/-1;width:100%;padding-top:9px;border-top:1px solid var(--line);justify-content:space-between}
+ .feira-status-select{flex:1}
+ .feira-status-select select{max-width:none;width:100%}
+}
+@media(max-width:380px){.feira-settings{grid-template-columns:1fr}.feira-settings>div:last-child{grid-column:auto}}
