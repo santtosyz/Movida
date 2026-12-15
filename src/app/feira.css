@@ -68,3 +68,12 @@
 .feira-offer{align-items:center}
 .feira-offer img{object-fit:contain}
 @media(max-width:650px){.feira-item-main{display:flex;align-items:flex-start;flex-direction:row;flex-wrap:wrap}.feira-item-image{width:62px;height:62px}.feira-item-info{flex:1;min-width:calc(100% - 85px)}.feira-item-actions{width:100%;justify-content:flex-start}}
+
+.feira-status-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.feira-status-tabs button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--muted);font-size:11px;text-align:left}
+.feira-status-tabs button b{display:grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:20px;background:var(--line);font-size:10px}
+.feira-status-tabs button.selected{border-color:var(--accent);background:var(--accent);color:white}
+.feira-status-tabs button.selected b{background:rgba(255,255,255,.2);color:white}
+.feira-status-select{display:grid!important;gap:4px!important;color:var(--muted);font-size:10px}
+.feira-status-select select{max-width:155px;border:1px solid var(--line);border-radius:7px;padding:7px 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
+@media(max-width:520px){.feira-status-tabs{grid-template-columns:1fr}.feira-status-tabs button{padding:9px 11px}}
