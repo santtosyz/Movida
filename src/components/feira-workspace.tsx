@@ -6,7 +6,7 @@ type ItemStatus = 'tenho' | 'nao_tenho' | 'preciso_comprar';
 type FeiraItem = { id:string; name:string; category:string; unit:string; status?:ItemStatus; need?:boolean; quantity:number; searchTerm?:string };
 type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string; location?:string; condition?:string; freeShipping?:boolean };
 type FeiraPricePoint = { price:number; title:string; source:string; url:string; checkedAt:string };
-type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string; priceHistory?:FeiraPricePoint[] };
+type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string; fallbackUrl?:string; priceHistory?:FeiraPricePoint[] };
 export type FeiraData = { cep:string; purchaseDay:string; budget:number; items:FeiraItem[]; results:Record<string,FeiraResult>; lastSearch?:string };
 type Props = { value?:FeiraData; onChange:(value:FeiraData)=>void };
 
@@ -73,7 +73,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
           const offers=Array.isArray(payload.offers)?payload.offers as FeiraOffer[]:[];
           const previous=next[item.id]?.priceHistory||[];
           const points=offers.filter(offer=>typeof offer.price==='number'&&offer.price>0).map(offer=>({price:offer.price as number,title:offer.title,source:offer.source||'Mercado Livre',url:offer.url,checkedAt}));
-          next[item.id]={query:item.searchTerm?.trim()||item.name,offers,checkedAt,error:payload.error,priceHistory:[...previous,...points].slice(-60)};
+          next[item.id]={query:item.searchTerm?.trim()||item.name,offers,checkedAt,error:payload.error,fallbackUrl:typeof payload.fallbackUrl==='string'?payload.fallbackUrl:undefined,priceHistory:[...previous,...points].slice(-60)};
         }catch(error){
           next[item.id]={...next[item.id],query:item.searchTerm?.trim()||item.name,offers:[],checkedAt:new Date().toISOString(),error:error instanceof Error?error.message:'Falha na consulta.'};
         }
@@ -119,7 +119,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
               {offer.image?<img src={offer.image} alt="" loading="lazy"/>:<span className="feira-no-image">📦</span>}
               <div><b>{offer.title}</b><small>{[offer.seller||offer.source,offer.location,offer.condition,offer.freeShipping?'Frete grátis':null].filter(Boolean).join(' · ')}</small>{offer.price!==null&&<strong>{brl(offer.price)}</strong>}<a href={offer.url} target="_blank" rel="noreferrer">Ver anúncio <ExternalLink size={12}/></a></div>
             </div>)}
-            {result.error&&<small className="feira-error">{result.error}</small>}
+            {result.error&&<div className="feira-error-block"><small className="feira-error">{result.error}</small>{result.fallbackUrl&&<a href={result.fallbackUrl} target="_blank" rel="noreferrer">Abrir busca oficial no Mercado Livre <ExternalLink size={12}/></a>}</div>}
             {result.priceHistory && result.priceHistory.length > 0 ? (
               <details className="feira-price-history">
                 <summary>Histórico de preços ({result.priceHistory.length} registros)</summary>
