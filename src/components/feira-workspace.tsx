@@ -82,6 +82,8 @@ export default function FeiraWorkspace({value,onChange}:Props){
     setNotice('Pesquisa concluída: '+found+' de '+needed.length+' itens tiveram ofertas com preço encontradas no Mercado Livre. Os valores exibidos são de anúncios do marketplace, não de supermercados locais.');
   }
   const offersCount=needed.reduce((sum,item)=>sum+(data.results[item.id]?.offers.length||0),0);
+  const statusMeta={tenho:{hint:'Produtos disponíveis em casa',icon:'✓'},nao_tenho:{hint:'Itens que ainda não estão em casa',icon:'−'},preciso_comprar:{hint:'Itens escolhidos para a próxima compra',icon:'＋'}};
+  const currentStatus=statusMeta[statusFilter];
   return <section className="panel feira-workspace">
     <div className="section-title"><div><p className="eyebrow">COMPRAS DO MÊS</p><h2>Feira da Casa</h2></div><span><ShoppingBasket size={16}/> Comparador</span></div>
     <p className="muted">Organize cada produto em Tenho, Não tenho ou Preciso comprar. O MOVIDA pesquisa os itens da aba de compra em sequência e reúne ofertas encontradas, links de consulta e locais próximos. Não há carrinho nem pagamento dentro do aplicativo.</p>
@@ -96,9 +98,9 @@ export default function FeiraWorkspace({value,onChange}:Props){
       <div><strong>{offersCount}</strong><small>ofertas encontradas</small></div>
     </div>
     <div className="feira-status-tabs" role="tablist" aria-label="Filtrar itens por situação">
-      {([{id:'tenho',label:'Tenho',count:statusCounts.tenho},{id:'nao_tenho',label:'Não tenho',count:statusCounts.nao_tenho},{id:'preciso_comprar',label:'Preciso comprar',count:statusCounts.preciso_comprar}] as const).map(tab=><button type="button" role="tab" aria-selected={statusFilter===tab.id} key={tab.id} className={statusFilter===tab.id?'selected':''} onClick={()=>setStatusFilter(tab.id)}><span>{tab.label}</span><b>{tab.count}</b></button>)}
+      {([{id:'tenho',label:'Tenho',count:statusCounts.tenho},{id:'nao_tenho',label:'Não tenho',count:statusCounts.nao_tenho},{id:'preciso_comprar',label:'Preciso comprar',count:statusCounts.preciso_comprar}] as const).map(tab=><button type="button" role="tab" aria-selected={statusFilter===tab.id} key={tab.id} className={statusFilter===tab.id?'selected':''} onClick={()=>setStatusFilter(tab.id)}><span className="feira-tab-icon">{statusMeta[tab.id].icon}</span><span className="feira-tab-copy"><strong>{tab.label}</strong><small>{statusMeta[tab.id].hint}</small></span><b>{tab.count}</b></button>)}
     </div>
-    <div className="feira-searchbar"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar arroz, detergente, creme dental..."/></div>
+    <div className="feira-list-toolbar"><div className="feira-list-heading"><div><strong>{currentStatus.icon} {statusFilter==='tenho'?'O que já tenho':statusFilter==='nao_tenho'?'O que não tenho':'O que preciso comprar'}</strong><small>{currentStatus.hint}</small></div><span>{visible.length} {visible.length===1?'produto':'produtos'}</span></div><div className="feira-searchbar"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar arroz, detergente, creme dental..."/></div></div>
     <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
     <div className="feira-list">
       {visible.map(item=>{
@@ -116,6 +118,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
           {item.status==='preciso_comprar'&&<div className="feira-source-links"><span>Pesquisar também:</span>{['Amazon','Shopee','Mercado Livre'].map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}{localStores.map(store=><a key={store} href={searchUrl(store,item.name)} target="_blank" rel="noreferrer">{store} <ExternalLink size={11}/></a>)}</div>}
         </article>
       })}
+      {!visible.length&&<div className="feira-empty"><span>🧺</span><strong>Nenhum produto por aqui</strong><small>{search?'Tente outro nome ou limpe a busca.':'Mude a categoria ou escolha outra aba para ver seus produtos.'}</small></div>}
     </div>
     <div className="feira-actions">
       <button className="primary" type="button" onClick={searchAll} disabled={busy}>{busy?<><RefreshCw size={16} className="feira-spin"/> Pesquisando {progress.done}/{progress.total}</>:<><Search size={16}/> Pesquisar todos os itens marcados ({needed.length})</>}</button>
