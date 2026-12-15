@@ -122,3 +122,12 @@
  .feira-status-select select{max-width:none;width:100%}
 }
 @media(max-width:380px){.feira-settings{grid-template-columns:1fr}.feira-settings>div:last-child{grid-column:auto}}
+
+/* Busca específica e histórico de preços da Feira da Casa */
+.feira-search-detail{display:grid;gap:4px;margin-top:3px;color:var(--muted);font-size:10px;font-weight:600}
+.feira-search-detail input{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
+.feira-price-history{display:grid;gap:7px;padding-top:8px;border-top:1px solid var(--line)}
+.feira-price-history summary{cursor:pointer;color:var(--accent);font-size:10px;font-weight:700}
+.feira-price-history>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px}
+.feira-price-history>div b{color:var(--ink);font-size:12px}
+.feira-price-history>div span{color:var(--muted);text-align:right;font-size:9px}
