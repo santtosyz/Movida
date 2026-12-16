@@ -422,3 +422,76 @@ footer{font-size:10px;letter-spacing:.2px}
 .shell[data-theme="dark"] .stats article:after{background:#2a3b31}
 .shell[data-theme="dark"] .taglist span,.shell[data-theme="dark"] .section-title>span{background:#29372f;border-color:#394640;color:#c4d8c5}
 .shell[data-theme="dark"] .empty,.shell[data-theme="dark"] .empty-filter{background:#202a27;border-color:#46564b}
+
+
+/* MOVIDA mobile navigation + redesign · dez/2026 */
+@media(max-width:720px){
+  html,body{min-height:100%;overflow-x:hidden}
+  body{background:#f1f4ee}
+  .shell{width:100%;max-width:none;padding:0 14px 30px}
+  .top{position:relative;min-height:64px;height:auto;padding:10px 0;gap:8px}
+  .brand b{font-size:21px;letter-spacing:-1.2px}
+  .brand small{font-size:7px;letter-spacing:1px}
+  .mark{width:37px;height:37px;border-radius:12px}
+  .signout{margin-left:auto;min-height:38px;border-radius:11px;padding:8px 10px}
+  .hero{margin:10px 0 13px;padding:23px 19px 22px;border-radius:19px}
+  .hero .eyebrow{font-size:9px;letter-spacing:1.35px}
+  .hero h1{font-size:clamp(27px,7.6vw,34px)!important;line-height:1.08!important;letter-spacing:-1.35px!important;margin:10px 0!important}
+  .hero>p:last-child{font-size:12px;line-height:1.6}
+  /* Navigation is now a visible 3x3 grid. No hidden tabs or sideways scrolling. */
+  .nav{
+    position:relative!important;inset:auto!important;z-index:10;
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;margin:0 0 13px!important;padding:9px!important;
+    overflow:visible!important;border:1px solid #e1e9df;border-radius:17px;
+    background:#fffefa!important;box-shadow:0 5px 18px #203b2b0b;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+  }
+  .nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:5px;min-width:0;width:100%;min-height:59px;padding:7px 3px;
+    border:1px solid transparent;border-radius:12px;background:#f5f7f2;
+    color:#65746a;font-size:9px;font-weight:750;white-space:normal;
+    line-height:1.15;box-shadow:none
+  }
+  .nav button svg{width:18px;height:18px;flex:none}
+  .nav button.active{background:#1d4939;border-color:#1d4939;color:#fff;box-shadow:0 4px 10px #1d493926}
+  .nav button:active{transform:scale(.97)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+  .stats article{min-height:106px;padding:13px 12px;border-radius:15px}
+  .stats article:last-child{grid-column:1/-1;min-height:91px}
+  .stats article strong{font-size:24px;margin:9px 0 3px;overflow-wrap:anywhere}
+  .stats article span{font-size:8px;letter-spacing:.8px}
+  .stats article small{font-size:9px;line-height:1.4}
+  .panel{padding:17px 14px;border-radius:17px}
+  .panel h2{font-size:20px;letter-spacing:-.55px}
+  .panel h3{font-size:15px}
+  .section-title{align-items:flex-start;gap:8px;margin-bottom:12px}
+  .section-title>span{max-width:44%;white-space:normal;text-align:right;line-height:1.35}
+  .item{gap:8px;padding:12px 2px}
+  .item-name b{font-size:11px;overflow-wrap:anywhere}
+  .item-name small{font-size:9px}
+  .item strong,.price-edit{font-size:10px;white-space:nowrap}
+  .quick-add,.product-form,.maintenance-form{gap:9px}
+  .panel input,.panel select,.panel textarea,.setup input,.setup select,.setup textarea,
+  .product-form input,.product-form textarea,.product-form select,.quick-add input,.quick-add select{
+    width:100%;min-width:0;min-height:43px;font-size:13px
+  }
+  .primary,.secondary{min-height:43px;padding:10px 12px;font-size:11px}
+  .filter-pills{gap:6px}
+  .filter-pills button{padding:8px 10px;font-size:9px}
+  .product-card{grid-template-columns:1fr;border-radius:15px;overflow:hidden}
+  .product-card>img,.product-placeholder{width:100%;max-height:190px;object-fit:contain}
+  .product-info{min-width:0;padding:13px}
+  .room-grid,.assistant-recommendations{grid-template-columns:1fr}
+  .budget-summary{grid-template-columns:1fr}
+  footer{padding:20px 4px 12px;font-size:9px;line-height:1.6}
+}
+@media(max-width:380px){
+  .shell{padding-left:11px;padding-right:11px}
+  .nav{gap:5px;padding:7px!important}
+  .nav button{min-height:55px;font-size:8px}
+  .nav button svg{width:17px;height:17px}
+  .hero{padding:21px 16px}
+  .panel{padding:15px 12px}
+}
