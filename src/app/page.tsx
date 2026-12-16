@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Home, House, Wrench, Plus, Check, Trash2, Wallet, ListChecks, ShoppingBag, ShoppingBasket, Settings, ChevronLeft, ChevronRight, ExternalLink, Sparkles, Search, LogIn, UserPlus, Lock, Mail, LogOut } from 'lucide-react';
 import { supabase, supabaseConfigStatus } from '@/lib/supabase';
 import { additionalHouseholdCatalog, catalogPrice, getLocalPriceReference } from '@/lib/household-catalog';
-import { isMOVIDABackup, nextMaintenanceDate, parseBrazilianCurrency } from '@/lib/household-utils';
+import { isMorivaBackup as isMOVIDABackup, nextMaintenanceDate, parseBrazilianCurrency } from '@/lib/household-utils';
 import HouseholdWorkspace, { type RoomDetail } from '@/components/household-workspace';
 import MaintenanceWorkspace, { type MaintenanceTask } from '@/components/maintenance-workspace';
 import AssistantWorkspace from '@/components/assistant-workspace';
