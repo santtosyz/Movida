@@ -495,3 +495,52 @@ footer{font-size:10px;letter-spacing:.2px}
   .hero{padding:21px 16px}
   .panel{padding:15px 12px}
 }
+
+
+/* MOVIDA mobile-first polish · 16/12/2026 */
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{overscroll-behavior-x:none}
+  .shell,.main-area,.content,.panel,.product-list,.product-card,.product-info{min-width:0;max-width:100%}
+  .shell{width:100%;overflow-x:clip}
+  .content{padding-left:12px;padding-right:12px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .topbar{gap:8px;min-width:0}
+  .brand{min-width:0;gap:7px}
+  .brand b{font-size:17px}
+  .brand small{font-size:7px;letter-spacing:.55px}
+  .private{max-width:30%;white-space:normal;text-align:center;line-height:1.25}
+  .nav{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;box-sizing:border-box}
+  .nav button{overflow-wrap:anywhere;word-break:normal}
+  .hero{min-width:0}
+  .hero h1,.hero p,.section-title h2{overflow-wrap:anywhere}
+  .panel,.stats article,.item,.product-card{min-width:0}
+  .item{display:flex;flex-wrap:wrap;align-items:center}
+  .item-name{flex:1 1 120px;min-width:0}
+  .item-name b,.item-name small{overflow-wrap:anywhere}
+  .product-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .product-card{display:grid;grid-template-columns:minmax(0,1fr);width:100%;overflow:hidden}
+  .product-card>img{display:block;width:100%;height:clamp(145px,48vw,220px);max-width:100%;object-fit:contain;object-position:center;background:#f5f6f2;padding:8px}
+  .product-placeholder{display:grid;width:100%;height:150px;max-width:100%;place-items:center}
+  .product-info{width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:7px}
+  .product-info>b,.product-info>small{overflow-wrap:anywhere;word-break:break-word}
+  .product-info>strong{font-size:17px}
+  .product-info a,.product-info button{width:100%;min-height:42px;justify-content:center}
+  .product-status{max-width:100%;width:100%;min-height:42px}
+  .product-form,.quick-add{width:100%;min-width:0}
+  .product-form .two{grid-template-columns:minmax(0,1fr)}
+  .product-form input,.product-form select,.product-form textarea{width:100%;max-width:100%;min-width:0}
+  .filter-pills{max-width:100%;overflow-x:auto}
+  .filter-pills button{flex:0 0 auto}
+  .search{width:100%;min-width:0}
+  .search input{min-width:0;width:100%}
+  .budget-summary>div{min-width:0}
+  .budget-summary b{overflow-wrap:anywhere}
+  button,a,input,select,textarea{touch-action:manipulation}
+}
+@media(max-width:390px){
+  .content{padding-left:10px;padding-right:10px}
+  .nav button{font-size:8px;padding:6px 2px}
+  .section-title>span{font-size:9px}
+  .product-card>img{height:155px}
+  .product-info{padding:11px}
+}
