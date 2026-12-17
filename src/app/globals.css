@@ -606,3 +606,29 @@ footer{font-size:10px;letter-spacing:.2px}
 @keyframes feira-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:600px){.feira-settings{grid-template-columns:repeat(3,minmax(0,1fr))}.feira-item-main{grid-template-columns:minmax(0,1fr) minmax(260px,1.25fr);align-items:center}.feira-item-actions{gap:8px}.feira-item-actions>label{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.feira-item,.feira-progress i,.feira-status-actions .feira-need{animation:none;transition:none}}
+
+
+/* Fix Feira status controls: equal-width themed buttons, no browser-default white */
+.feira-workspace .feira-status-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%;align-items:stretch}
+.feira-workspace .feira-status-actions button.feira-need{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:46px!important;
+  margin:0!important;padding:8px 5px!important;
+  border:1px solid var(--line)!important;border-radius:11px!important;
+  background:var(--paper)!important;color:var(--ink)!important;
+  font-family:inherit!important;font-size:clamp(10px,2.8vw,12px)!important;font-weight:650!important;
+  line-height:1.2!important;text-align:center!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;box-shadow:none!important;transform:none;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .15s ease!important
+}
+.feira-workspace .feira-status-actions button.feira-need.active{
+  background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important
+}
+.feira-workspace .feira-status-actions button.feira-need:active{transform:scale(.97)!important}
+.feira-workspace .feira-item-actions>label{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;width:100%;margin-top:2px}
+.feira-workspace .feira-item-actions input{box-sizing:border-box!important;width:70px!important;min-width:70px!important;min-height:43px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--paper)!important;color:var(--ink)!important;padding:8px 10px!important}
+@media(max-width:360px){
+ .feira-workspace .feira-status-actions{gap:5px!important}
+ .feira-workspace .feira-status-actions button.feira-need{font-size:10px!important;padding:7px 3px!important;min-height:44px!important}
+}
