@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, MapPin, ExternalLink, CalendarDays, Wallet, ShoppingBasket, AlertCircle } from 'lucide-react';
 
-type FeiraItem = { id:string; name:string; category:string; unit:string; need:boolean; quantity:number };
+type FeiraItem = { id:string; name:string; category:string; unit:string; need:boolean; quantity:number; status?:'have'|'buy'|'missing' };
 type FeiraOffer = { title:string; price:number|null; image:string; url:string; seller:string; source:string; available:boolean; unit:string; productId:number; onSale:boolean; offerName:string };
 type FeiraResult = { query:string; offers:FeiraOffer[]; checkedAt:string; error?:string };
 export type FeiraData = { cep:string; purchaseDay:string; budget:number; items:FeiraItem[]; cambuiResults?:Record<string,FeiraResult>; lastSearch?:string };
@@ -22,7 +22,7 @@ const mapsUrl=(query:string)=>'https://www.google.com/maps/search/?api=1&query='
 
 export default function FeiraWorkspace({value,onChange}:Props){
   const data=value||initial;
-  const [filter,setFilter]=useState('Todos');
+  const [filter,setFilter]=useState('Todos');\n  const [statusFilter,setStatusFilter]=useState('Todos');
   const [search,setSearch]=useState('');
   const [busy,setBusy]=useState(false);
   const [progress,setProgress]=useState({done:0,total:0});
@@ -76,11 +76,11 @@ export default function FeiraWorkspace({value,onChange}:Props){
       <div><strong>{offersCount}</strong><small>resultados Cambuí</small></div>
     </div>
     <div className="feira-searchbar"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar arroz, detergente, creme dental..."/></div>
-    <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
+    <div className="feira-status-filters" aria-label="Filtrar por situação">{[['Todos','Todos'],['have','Tenho'],['buy','Preciso comprar'],['missing','Não tenho']].map(([key,label])=><button type="button" key={key} className={statusFilter===key?'selected':''} onClick={()=>setStatusFilter(key)}>{label}</button>)}</div>\n    <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
     <div className="feira-list">
       {visible.map(item=>{
         return <article className="feira-item" key={item.id}>
-          <div className="feira-item-main"><div><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><button type="button" className={item.need?'feira-need active':'feira-need'} onClick={()=>changeItem(item.id,{need:!item.need})}>{item.need?'Preciso comprar':'Tenho / não preciso'}</button><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
+          <div className="feira-item-main"><div><b>{item.name}</b><small>{item.category} · {item.unit}</small></div><div className="feira-item-actions"><div className="feira-status-actions"><button type="button" className={getStatus(item)==='have'?'feira-need active':''} onClick={()=>changeItem(item.id,{status:'have',need:false})}>Tenho</button><button type="button" className={getStatus(item)==='buy'?'feira-need active':''} onClick={()=>changeItem(item.id,{status:'buy',need:true})}>Preciso comprar</button><button type="button" className={getStatus(item)==='missing'?'feira-need active':''} onClick={()=>changeItem(item.id,{status:'missing',need:false})}>Não tenho</button></div><label>Qtd. <input type="number" min="1" max="99" value={item.quantity} onChange={e=>changeItem(item.id,{quantity:Math.max(1,Number(e.target.value)||1)})}/></label></div></div>
           {data.cambuiResults?.[item.id]&&<div className="feira-results">
             <div className="feira-result-heading"><span>{data.cambuiResults[item.id].offers.length?data.cambuiResults[item.id].offers.length+' resultado(s) no Cambuí':'Nenhum produto encontrado'}</span><small>Consulta: {new Date(data.cambuiResults[item.id].checkedAt).toLocaleString('pt-BR')}</small></div>
             {data.cambuiResults[item.id].offers.map((offer,index)=><div className="feira-offer" key={offer.productId+'-'+index}>
