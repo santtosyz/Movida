@@ -495,3 +495,22 @@ footer{font-size:10px;letter-spacing:.2px}
   .hero{padding:21px 16px}
   .panel{padding:15px 12px}
 }
+
+/* MOVIDA motion system: mobile-first, subtle, accessible */
+:root{--movida-ease:cubic-bezier(.22,.8,.25,1)}
+@keyframes mv-enter{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes mv-progress{from{width:0}to{width:70%}}
+@keyframes mv-wave{0%{transform:scale(.7);opacity:.18}55%{transform:scale(1.2);opacity:.4}100%{transform:scale(1);opacity:0}}
+@keyframes mv-shimmer{to{background-position:-180% 0}}
+/* 1. Botão elástico */button,.primary,.secondary,.choice{transition:transform .24s var(--movida-ease),box-shadow .25s ease,background .25s ease,color .2s ease}button:active,.primary:active,.secondary:active,.choice:active{transform:scale(.965)}
+/* 2. Feedback visual de pressão */button:active{transition-duration:.48s;filter:saturate(1.12)}
+/* 3. Hover magnético leve, apenas mouse/trackpad */@media(hover:hover) and (pointer:fine){.primary:hover,.secondary:hover,.nav button:hover,.choice:hover{transform:translateY(-2px);box-shadow:0 7px 18px #203b2b17}}
+/* 4. Navegação desliza e troca estado suavemente */.nav{animation:mv-enter .38s var(--movida-ease) both}.nav button{position:relative;overflow:hidden;transition:background .28s ease,color .22s ease,transform .24s var(--movida-ease)}.nav button.active{animation:mv-enter .25s ease both}
+/* 5. Entrada animada de painéis */.panel,.stats article,.product-card,.item,.room-card,.maintenance-card{animation:mv-enter .32s var(--movida-ease) both}
+/* 6. Botão mostra progresso enquanto aguarda */button:disabled,.primary:disabled{opacity:.72;cursor:wait;position:relative;overflow:hidden}button:disabled::after,.primary:disabled::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:70%;background:currentColor;opacity:.45;animation:mv-progress 1.15s ease-in-out infinite alternate}
+/* 7. Menu nasce do botão */.nav button svg{transition:transform .25s var(--movida-ease)}.nav button.active svg{transform:scale(1.1)}.inventory-filters,.filter-pills{transition:gap .25s ease}
+/* 8. Busca abre com foco */.search{transition:box-shadow .25s ease,border-color .25s ease,transform .25s var(--movida-ease)}.search:focus-within{border-color:var(--accent,#527b65);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent,#527b65) 13%,transparent);transform:translateY(-1px)}.search input{transition:width .28s var(--movida-ease)}
+/* 9. Progresso acompanha o percentual */.bar i,.progress-bar i,.progress-fill{transition:width .8s var(--movida-ease);animation:mv-enter .5s ease both}
+/* 10. Onda líquida ao concluir item */.check.checked{position:relative;overflow:hidden;animation:mv-enter .25s ease both}.check.checked::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.16;animation:mv-wave .55s ease-out both;pointer-events:none}
+.loading-skeleton,.skeleton{background:linear-gradient(100deg,#e9eee8 25%,#f7f9f5 45%,#e9eee8 65%);background-size:220% 100%;animation:mv-shimmer 1.35s linear infinite;border-radius:9px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
