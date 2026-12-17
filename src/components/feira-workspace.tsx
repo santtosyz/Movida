@@ -78,7 +78,8 @@ export default function FeiraWorkspace({value,onChange}:Props){
       <div><strong>{offersCount}</strong><small>resultados Cambuí</small></div>
     </div>
     <div className="feira-searchbar"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar arroz, detergente, creme dental..."/></div>
-    <div className="feira-status-filters" aria-label="Filtrar por situação">{[['Todos','Todos'],['have','Tenho'],['buy','Preciso comprar'],['missing','Não tenho']].map(([key,label])=><button type="button" key={key} className={statusFilter===key?'selected':''} onClick={()=>setStatusFilter(key)}>{label}</button>)}</div>\n    <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
+    <div className="feira-status-filters" aria-label="Filtrar por situação">{[['Todos','Todos'],['have','Tenho'],['buy','Preciso comprar'],['missing','Não tenho']].map(([key,label])=><button type="button" key={key} className={statusFilter===key?'selected':''} onClick={()=>setStatusFilter(key)}>{label}</button>)}</div>
+    <div className="feira-filters">{categories.map(category=><button type="button" key={category} className={filter===category?'selected':''} onClick={()=>setFilter(category)}>{category}</button>)}</div>
     <div className="feira-list">
       {visible.map(item=>{
         return <article className="feira-item" key={item.id}>
