@@ -22,7 +22,8 @@ const mapsUrl=(query:string)=>'https://www.google.com/maps/search/?api=1&query='
 
 export default function FeiraWorkspace({value,onChange}:Props){
   const data=value||initial;
-  const [filter,setFilter]=useState('Todos');\n  const [statusFilter,setStatusFilter]=useState('Todos');
+  const [filter,setFilter]=useState('Todos');
+  const [statusFilter,setStatusFilter]=useState('Todos');
   const [search,setSearch]=useState('');
   const [busy,setBusy]=useState(false);
   const [progress,setProgress]=useState({done:0,total:0});
