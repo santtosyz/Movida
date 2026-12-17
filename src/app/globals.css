@@ -558,3 +558,51 @@ footer{font-size:10px;letter-spacing:.2px}
 .shell[data-theme="dark"] .feira-status-filters button.selected{background:var(--accent);border-color:var(--accent)}
 .shell[data-theme="dark"] .feira-status-actions .feira-need.active{background:var(--accent);border-color:var(--accent);color:#fff}
 @media(max-width:650px){.appearance-settings{margin-top:18px}.appearance-settings>p.muted{font-size:11px}.accent-options{gap:7px}.accent-options button{min-height:42px;padding:8px 10px}}
+
+
+/* Feira da Casa: mobile responsive controls + gentle interaction motion */
+.feira-workspace{overflow:hidden}
+.feira-searchbar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--muted)}
+.feira-searchbar input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+.feira-status-filters,.feira-filters{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding:2px 0 7px;scrollbar-width:thin}
+.feira-status-filters button,.feira-filters button{flex:0 0 auto;min-height:42px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.feira-status-filters button.selected,.feira-filters button.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+.feira-list{display:grid;gap:12px}
+.feira-item{min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--paper);animation:feira-rise .32s ease both;transition:border-color .2s,transform .2s,box-shadow .2s}
+.feira-item:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent)}
+.feira-item-main{display:grid;gap:12px;min-width:0}
+.feira-item-main b{display:block;font-size:14px}
+.feira-item-main small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.feira-item-actions{display:grid;gap:12px;min-width:0}
+.feira-status-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.feira-status-actions .feira-need{min-width:0;min-height:43px;padding:8px 5px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:clamp(10px,2.8vw,13px);line-height:1.15;white-space:normal;overflow-wrap:anywhere;transition:background .18s,color .18s,border-color .18s,transform .15s}
+.feira-status-actions .feira-need:active{transform:scale(.97)}
+.feira-status-actions .feira-need.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.feira-item-actions>label{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--muted);font-size:11px}
+.feira-item-actions input{width:62px!important;min-height:42px;padding:7px!important}
+.feira-settings{display:grid;grid-template-columns:1fr;gap:10px}
+.feira-settings>div{min-width:0}
+.feira-settings label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.feira-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.feira-summary>div{min-width:0;padding:12px 8px;border:1px solid var(--line);border-radius:12px;text-align:center}
+.feira-summary strong{display:block;font-size:20px;color:var(--accent)}
+.feira-summary small{display:block;font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.feira-actions{display:grid;gap:8px;margin-top:14px}
+.feira-actions small,.feira-last-search{color:var(--muted);font-size:10px;line-height:1.5}
+.feira-progress{height:5px;margin-top:10px;overflow:hidden;border-radius:99px;background:var(--line)}
+.feira-progress i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .3s ease}
+.feira-offer{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.feira-offer img{width:58px;height:58px;object-fit:contain;border-radius:9px}
+.feira-offer>div{min-width:0;display:grid;gap:4px}
+.feira-offer b{font-size:11px;overflow-wrap:anywhere}
+.feira-offer small{font-size:9px;color:var(--muted)}
+.feira-offer strong{font-size:12px}
+.feira-offer a{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--accent)}
+.feira-result-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:12px 0;font-size:11px}
+.feira-result-heading small{color:var(--muted)}
+.feira-locations a{display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:11px}
+.feira-locations a span{display:flex;align-items:center;gap:5px;font-size:10px}
+.feira-disclaimer{display:flex;gap:8px;margin-top:13px;font-size:10px;line-height:1.5;color:var(--muted)}
+@keyframes feira-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:600px){.feira-settings{grid-template-columns:repeat(3,minmax(0,1fr))}.feira-item-main{grid-template-columns:minmax(0,1fr) minmax(260px,1.25fr);align-items:center}.feira-item-actions{gap:8px}.feira-item-actions>label{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.feira-item,.feira-progress i,.feira-status-actions .feira-need{animation:none;transition:none}}
