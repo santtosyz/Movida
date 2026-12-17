@@ -19,6 +19,7 @@ const catalog:FeiraItem[] = [
 
 const initial:FeiraData = { cep:'45807-000', purchaseDay:'15', budget:0, items:catalog, cambuiResults:{} };
 const mapsUrl=(query:string)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
+const getStatus=(item:FeiraItem):'have'|'buy'|'missing'=>item.status||(item.need?'buy':'have');
 
 export default function FeiraWorkspace({value,onChange}:Props){
   const data=value||initial;
@@ -31,10 +32,10 @@ export default function FeiraWorkspace({value,onChange}:Props){
 
   useEffect(()=>{if(!value)onChange(initial)},[value,onChange]);
   const categories=useMemo(()=>['Todos',...Array.from(new Set(data.items.map(x=>x.category)))], [data.items]);
-  const visible=data.items.filter(item=>(filter==='Todos'||item.category===filter)&&item.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
+  const visible=data.items.filter(item=>(filter==='Todos'||item.category===filter)&&(statusFilter==='Todos'||getStatus(item)===statusFilter)&&item.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
   const needed=data.items.filter(item=>item.need);
   const update=(patch:Partial<FeiraData>)=>onChange({...data,...patch});
-  const changeItem=(id:string,patch:Partial<FeiraItem>)=>update({items:data.items.map(item=>item.id===id?{...item,...patch}:item)});
+  const changeItem=(id:string,patch:Partial<FeiraItem>)=>update({items:data.items.map(item=>item.id===id?{...item,...patch,...(patch.status?{need:patch.status==='buy'}:{})}:item)});
   async function searchAll(){
     if(!needed.length){setNotice('Marque primeiro os produtos que precisa comprar.');return}
     setBusy(true);setNotice('');setProgress({done:0,total:needed.length});
