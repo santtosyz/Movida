@@ -118,7 +118,7 @@ export default function HomePage(){
     </section>
     <section className="dashboard-metrics">
       <button className="dashboard-metric metric-checklist" onClick={()=>setTab('checklist')}><span className="metric-icon"><ListChecks size={19}/></span><small>Checklist</small><strong>{pending.length}<span> pendentes</span></strong><em>Ver itens <ChevronRight size={13}/></em></button>
-      <button className="dashboard-metric metric-shopping" onClick={()=>setTab('shopping-list')}><span className="metric-icon"><ShoppingBasket size={19}/></span><small>Lista de compras<strong>{brl(pendingValue)}</strong><em>Organizar compras <ChevronRight size={13}/></em></button>
+      <button className="dashboard-metric metric-shopping" onClick={()=>setTab('shopping-list')}><span className="metric-icon"><ShoppingBasket size={19}/></span><small>Lista de compras</small><strong>{brl(pendingValue)}</strong><em>Organizar compras <ChevronRight size={13}/></em></button>
       <button className="dashboard-metric metric-budget" onClick={()=>setTab('budget')}><span className="metric-icon"><Wallet size={19}/></span><small>Orçamento definido</small><strong>{data.budget?brl(data.budget):'Definir valor'}</strong><em>Ver orçamento <ChevronRight size={13}/></em></button>
     </section>
     <section className="dashboard-section-heading"><div><span className="dashboard-label">SEU ESPAÇO</span><h2>Ambientes da casa</h2><p>Organize cada cantinho no seu tempo.</p></div><button onClick={()=>setTab('house')}>Ver todos <ArrowRight size={15}/></button></section>
