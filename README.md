@@ -1,4 +1,4 @@
-# Moriva 0.5.1 — assistente pessoal do lar
+# MOVIDA 1.1.0 — assistente pessoal do lar
 
 Aplicação privada para planejar a casa, manter um inventário doméstico detalhado, organizar compras e acompanhar orçamento. O projeto é pessoal, sem proposta comercial.
 
@@ -69,3 +69,7 @@ A extração de produto depende do HTML e das políticas de cada loja, podendo f
 - Nunca expor chaves secretas ou `service_role`.
 - Não apagar a tabela nem redefinir os dados pessoais durante atualizações.
 - Exporte um backup JSON periodicamente.
+
+
+## Atualização 1.1
+Consulte [notas da versão](RELEASE_NOTES_1.1.md), [prontidão de produto](docs/PRODUCT_READINESS.md), [plano de testes](docs/TEST_PLAN_1_1.md), [guia de suporte](docs/SUPPORT_1_1.md) e os rascunhos de [privacidade](docs/legal/PRIVACY_POLICY_DRAFT_1_1.md) e [termos](docs/legal/TERMS_DRAFT_1_1.md). Os documentos legais exigem revisão e preenchimento antes de publicação.
