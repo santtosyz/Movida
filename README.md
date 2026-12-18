@@ -1,70 +1,51 @@
-# MOVIDA 2.0 — Seu lar, no seu ritmo
+# MOVIDA 3.0
 
-O MOVIDA é um organizador pessoal da casa. Reúne planejamento dos ambientes, inventário, compras, manutenção e orçamento em uma experiência mobile-first.
+MOVIDA is a mobile-first home management workspace. It connects household inventory, products and price history, budgeting, recurring maintenance, grocery planning, and a proactive household assistant.
 
-## O que existe no produto
+## Product areas
 
-- **Visão geral:** resumo do inventário, itens adquiridos, estimativa pendente e prioridades.
-- **Minha casa:** ambientes e detalhes dos cômodos.
-- **Checklist:** catálogo doméstico, itens personalizados, busca, filtros por situação/ambiente, quantidades e edição de preço estimado.
-- **Feira da Casa:** espaço dedicado ao planejamento da casa.
-- **Central de compras:** cadastro de produtos, links de lojas, tentativa de leitura de metadados, situação da compra e histórico de preços consultados.
-- **Manutenção:** tarefas e cuidados dos ambientes e bens.
-- **Assistente:** recomendações locais com base nos dados disponíveis no app. Não depende de um modelo generativo externo.
-- **Orçamento:** limite total, meta mensal e estimativas.
-- **Meu perfil:** configuração residencial, tema claro/escuro, cinco cores de destaque, exportação e importação de backup.
+- **Home dashboard:** a concise view of household progress, items still needed, estimated commitments, saved products, and upcoming maintenance.
+- **Living inventory:** track items by room, quantity owned versus desired, category, condition, and location. Search and filter the inventory by household status and room.
+- **Products and price history:** save products from store links, capture product details when available, record dated price observations, and review the recorded price range and trend.
+- **Budget:** set a total budget and monthly savings target, compare estimated needs with registered purchases, and see the remaining amount.
+- **Maintenance:** schedule one-time or recurring household tasks, link them to rooms and assets, and prioritize overdue and upcoming work.
+- **Feira da Casa:** maintain a recurring shopping list, manage quantities and status, and query available Cambuí catalog results. Inventory shortages can be imported into the shopping list.
+- **Household assistant:** local, rules-based recommendations that surface overdue maintenance, essential missing items, upcoming warranties, undecided purchases, and budget pressure.
 
-## MOVIDA 2.0 — experiência
+## Connected workflows
 
-- Navegação mobile fixa na parte inferior, com acesso horizontal a todas as nove áreas.
-- Respeito à área segura dos aparelhos (safe area) e rolagem horizontal por toque.
-- Painéis com hierarquia visual mais clara, profundidade sutil e estados de interação consistentes.
-- Movimento discreto, com respeito à preferência do sistema por movimento reduzido.
-- Identidade visual renovada e linguagem mais orientada à rotina real da casa.
+- Marking a saved product as received updates the corresponding inventory item, or creates it when no matching item exists.
+- The Feira da Casa can import missing quantities from the household inventory without duplicating existing list entries.
+- The dashboard and assistant summarize the same inventory, products, budget, and maintenance data.
 
-## Tecnologia
+## Technology
 
-- Next.js 15, React 19 e TypeScript
-- Supabase Auth para contas e sessões
-- Supabase Database para sincronização privada por usuário
-- Armazenamento local como apoio e contingência
-- Vercel para hospedagem
+- Next.js App Router and React
+- TypeScript
+- Supabase Auth and user-scoped data synchronization
+- Local browser preferences for appearance
+- Responsive mobile-first CSS and reduced-motion support
 
-## Desenvolvimento
+## Development
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
+npm run typecheck
+npm test
+npm run build
 ```
 
-Acesse http://localhost:3000.
+Required Supabase environment variables are documented in `src/lib/supabase.ts` and the deployment configuration. The application preserves the existing user-scoped data model; this release does not require a database migration.
 
-## Variáveis de ambiente
+## Scope and limitations
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (recomendado) ou `NEXT_PUBLIC_SUPABASE_ANON_KEY` (compatibilidade)
+- Store links and catalog lookups depend on each provider's public availability and may require manual correction.
+- Price history contains observations recorded by the user or captured from supported product pages. It is not a guarantee of live market pricing.
+- The household assistant currently uses transparent local rules. It does not claim to be a generative AI service.
+- The application does not place orders or process payments.
+- Security, authentication, synchronization, and existing backup/restore workflows are intentionally kept outside the scope of this product redesign and remain in place.
 
-Use somente a chave publicável no navegador. Nunca exponha `service_role`, chaves secretas ou credenciais administrativas em variáveis `NEXT_PUBLIC_*`.
+## Release validation
 
-## Segurança e dados
-
-- Os dados domésticos são privados por usuário.
-- A tabela `public.moriva_user_data` deve manter RLS habilitado e políticas que restrinjam cada linha a `auth.uid() = user_id`.
-- Não apagar a tabela nem redefinir dados pessoais durante atualizações.
-- Exporte backups periodicamente e teste a restauração antes de depender dela.
-
-## Limitações conhecidas
-
-- A extração de metadados de produtos depende do HTML e das políticas de cada loja, podendo falhar.
-- O assistente atual usa regras e contexto local do aplicativo. Um assistente generativo conectado a provedor externo ainda não está implementado.
-- O histórico de preço registra consultas feitas pelo usuário, não monitora preços automaticamente.
-- A versão 2.0 desta entrega prioriza a experiência visual e a navegação; novas automações devem ser adicionadas com testes e validação de privacidade.
-
-## Antes de publicar
-
-1. Executar `npm run typecheck`, `npm test` e `npm run build`.
-2. Testar cadastro, login, recuperação de senha e logout.
-3. Testar sincronização em dois dispositivos.
-4. Testar importação/exportação de backup.
-5. Confirmar políticas RLS e variáveis de ambiente na Vercel.
+Before promoting a preview to production, run typecheck and tests, confirm a successful Vercel production build, and manually verify the main workflows on a mobile device using an existing account.
