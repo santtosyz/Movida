@@ -53,6 +53,7 @@ export default function AssistantWorkspace({ items, tasks, products, budget, pen
       </article>)}
     </div>
     {message && <p className="notice">{message}</p>}
-    <div className="assistant-note"><b>Como funciona</b><p>As regras são transparentes: prazos vencidos, garantias próximas, itens essenciais não adquiridos, produtos em avaliação e diferença entre estimativa e orçamento. A camada de IA generativa poderá ser conectada depois, com chave de API e consentimento explícito para compartilhar um resumo da casa.</p></div>
+    <div className="assistant-note"><b>Como funciona</b><p>As regras são transparentes: prazos vencidos, garantias próximas, itens essenciais não adquiridos, produtos em avaliação e diferença entre estimativa e orçamento. A camada atual funciona localmente, sem enviar os dados da casa a um modelo externo.</p></div>
+    <div className="assistant-roadmap"><div><p className="eyebrow">PRÓXIMAS EVOLUÇÕES</p><h3>O que vem depois</h3></div><div className="roadmap-grid"><article><span>FUTURA</span><b>Assistente com IA generativa</b><small>Respostas conversacionais e planos personalizados, com consentimento antes de compartilhar dados.</small></article><article><span>FUTURA</span><b>Casa compartilhada</b><small>Convites, papéis de acesso, colaboração e histórico de quem alterou cada informação.</small></article><article><span>FUTURA</span><b>Comparação automática de preços</b><small>Integrações confiáveis com lojas e atualização de preços sem depender de registros manuais.</small></article><article><span>FUTURA</span><b>Scanner de comprovantes</b><small>Captura de imagens, OCR e armazenamento privado de documentos de compra.</small></article></div></div>
   </section>;
 }
