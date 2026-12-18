@@ -41,7 +41,7 @@ export default function AssistantWorkspace({ items, tasks, products, budget, pen
     { id:'budget', title:'Orçamento da casa', count:overBudget?1:0, detail:overBudget ? 'A estimativa pendente está acima do orçamento total informado.' : 'A estimativa pendente está dentro do orçamento ou ainda não há um limite definido.', tab:'budget', action:'Revisar orçamento', active:overBudget }
   ];
 
-  return <section className="panel assistant-workspace">
+  return <section className="panel assistant-workspace"><div className="moriva-section-banner banner-assistant"><span className="section-banner-icon">✦</span><div><small>VISÃO INTELIGENTE DO SEU LAR</small><h2>O próximo passo fica mais claro.</h2><p>Recomendações baseadas no seu inventário, rotina e planejamento.</p></div></div>
     <div className="section-title"><div><p className="eyebrow">ANÁLISE PROATIVA</p><h2>Assistente da casa</h2></div><span>Atualizado agora</span></div>
     <div className="assistant-privacy"><span>🔒</span><p><b>Análise local e privada</b><small>As recomendações usam os dados já salvos no Moriva. Nesta versão, nenhuma informação é enviada a serviços externos.</small></p></div>
     <p className="muted">O assistente observa inventário, manutenção, garantias, compras e orçamento para destacar o que merece sua atenção. Você decide o que fazer.</p>
