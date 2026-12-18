@@ -29,3 +29,15 @@
 - `npm test`
 - `npm run build`
 - Smoke test na URL de preview e conferência de logs/monitoramento.
+## Novos fluxos da versão 1.1
+- Adicionar item personalizado em ambientes diferentes, com prioridade, estimativa e quantidade necessária.
+- Alternar entre Tenho, Preciso comprar e Não tenho; conferir se a lista automática mostra apenas a quantidade que falta.
+- Registrar uma compra de item e outra de produto; conferir quantidade, preço real, loja, data e total no histórico.
+- Registrar preços diferentes em dias distintos e conferir menor/maior valor armazenado, sem chamar isso de cotação automática.
+- Definir orçamento e meta mensal; conferir gasto real, estimativa pendente, saldo e barra de progresso.
+- Gerar backup 1.1, restaurar arquivo legado, restaurar backup 1.1 e tentar arquivo adulterado; confirmar cópia de segurança antes de sobrescrever.
+- Conferir se banners, menus, formulários, lista de compras e histórico permanecem utilizáveis em 320px, 375px e 430px.
+- Confirmar que a opção de movimento reduzido desativa as animações decorativas.
+
+## Fora do escopo funcional desta versão
+- IA generativa, compartilhamento multiusuário, coleta automática de preços e OCR de comprovantes permanecem como roadmap, até existirem integrações, credenciais e políticas de acesso/consentimento validadas.
