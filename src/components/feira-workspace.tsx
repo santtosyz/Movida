@@ -63,7 +63,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
     setNotice('Consulta concluída: '+found+' de '+needed.length+' produtos retornaram resultados no catálogo do Cambuí.');
   }
   const offersCount=needed.reduce((sum,item)=>sum+(data.cambuiResults?.[item.id]?.offers.length||0),0);
-  return <section className="panel feira-workspace">
+  return <section className="panel feira-workspace"><div className="moriva-section-banner banner-feira"><span className="section-banner-icon">🧺</span><div><small>PLANEJE SUA PRÓXIMA COMPRA</small><h2>Feira da casa, com preço e propósito.</h2><p>Monte sua lista, consulte ofertas e acompanhe o orçamento da compra.</p></div></div>
     <div className="section-title"><div><p className="eyebrow">COMPRAS DO MÊS</p><h2>Feira da Casa</h2></div><span><ShoppingBasket size={16}/> Comparador</span></div>
     <p className="muted">Marque os produtos que precisa comprar e consulte o catálogo público do Cambuí. O MOVIDA não realiza compras nem pagamentos.</p>
     <div className="feira-settings">
