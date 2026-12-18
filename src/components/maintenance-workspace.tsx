@@ -63,7 +63,7 @@ export default function MaintenanceWorkspace({ rooms, assets, tasks, onAdd, onTo
     return 'Agendada';
   }
 
-  return <section className="panel maintenance-workspace">
+  return <section className="panel maintenance-workspace"><div className="moriva-section-banner banner-maintenance"><span className="section-banner-icon">✳</span><div><small>ROTINA DE CUIDADO</small><h2>Uma casa bem cuidada, o ano todo.</h2><p>Agende tarefas, acompanhe prazos e mantenha tudo em dia.</p></div></div>
     <div className="section-title"><div><p className="eyebrow">CUIDADO CONTÍNUO</p><h2>Manutenção da casa</h2></div><span>{active.length} em aberto</span></div>
     <p className="muted">Organize limpezas, revisões, pequenos reparos e cuidados recorrentes. Ao concluir uma tarefa recorrente, a próxima data é calculada automaticamente.</p>
     <form className="maintenance-form" onSubmit={submit}>

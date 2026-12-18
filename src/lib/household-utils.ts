@@ -79,6 +79,31 @@ export function isMorivaBackup(value: unknown): value is {
       }
     }
   }
+  for (const item of value.items) {
+    if (item.situation !== undefined && !["have", "buy", "missing"].includes(String(item.situation))) return false;
+    if (item.lastPurchasePrice !== undefined && (typeof item.lastPurchasePrice !== "number" || !Number.isFinite(item.lastPurchasePrice) || item.lastPurchasePrice < 0)) return false;
+  }
+  if (value.purchaseHistory !== undefined) {
+    if (!Array.isArray(value.purchaseHistory) || value.purchaseHistory.length > 10000) return false;
+    for (const purchase of value.purchaseHistory) {
+      if (!isRecord(purchase) || typeof purchase.id !== "string" || !["item", "product"].includes(String(purchase.kind)) ||
+          typeof purchase.name !== "string" || typeof purchase.store !== "string" || typeof purchase.date !== "string" ||
+          typeof purchase.quantity !== "number" || !Number.isInteger(purchase.quantity) || purchase.quantity < 1 || purchase.quantity > 99 ||
+          typeof purchase.unitPrice !== "number" || !Number.isFinite(purchase.unitPrice) || purchase.unitPrice < 0 ||
+          typeof purchase.total !== "number" || !Number.isFinite(purchase.total) || purchase.total < 0) return false;
+      if (purchase.room !== undefined && typeof purchase.room !== "string") return false;
+      if (purchase.itemId !== undefined && typeof purchase.itemId !== "string") return false;
+      if (purchase.productId !== undefined && typeof purchase.productId !== "string") return false;
+    }
+  }
+  if (value.activityLog !== undefined) {
+    if (!Array.isArray(value.activityLog) || value.activityLog.length > 3000) return false;
+    for (const entry of value.activityLog) {
+      if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.title !== "string" ||
+          typeof entry.detail !== "string" || typeof entry.createdAt !== "string") return false;
+      if (entry.amount !== undefined && (typeof entry.amount !== "number" || !Number.isFinite(entry.amount))) return false;
+    }
+  }
   for (const key of ["budget", "monthly"]) {
     if (value[key] !== undefined && (typeof value[key] !== "number" || !Number.isFinite(value[key]))) return false;
   }

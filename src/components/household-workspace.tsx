@@ -50,7 +50,7 @@ export default function HouseholdWorkspace({ rooms, roomDetails, items, onRoomCh
     setNewRoom('');
   }
 
-  return <section className="panel home-workspace">
+  return <section className="panel home-workspace"><div className="moriva-section-banner banner-house"><span className="section-banner-icon">⌂</span><div><small>MAPA E MEMÓRIA DA RESIDÊNCIA</small><h2>Conheça cada canto da sua casa.</h2><p>Registre ambientes, medidas, fotos e detalhes importantes do seu inventário.</p></div></div>
     <div className="section-title">
       <div><p className="eyebrow">CADASTRO DA RESIDÊNCIA</p><h2>Minha casa por dentro</h2></div>
       <span>{rooms.length} ambientes</span>
