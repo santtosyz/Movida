@@ -32,6 +32,15 @@ test("rejeita backup malformado ou excessivo", () => {
   assert.equal(isMorivaBackup({ profile: null, items: [], products: "não é lista" }), false);
 });
 
+test("valida backup estendido com compras reais e auditoria", () => {
+  const purchase = { id: "p1", kind: "item", itemId: "i1", name: "Cadeira", room: "Sala", quantity: 2, unitPrice: 80, total: 160, store: "Loja local", date: "2026-12-18T10:00:00.000Z" };
+  const activity = { id: "a1", title: "Compra registrada", detail: "2 × Cadeira", createdAt: "2026-12-18T10:00:00.000Z", amount: 160 };
+  assert.equal(isMorivaBackup({ profile: null, items: [], purchaseHistory: [purchase], activityLog: [activity] }), true);
+  assert.equal(isMorivaBackup({ profile: null, items: [], purchaseHistory: [{ ...purchase, quantity: 0 }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [], activityLog: [{ ...activity, createdAt: 10 }] }), false);
+  assert.equal(isMorivaBackup({ profile: null, items: [{ id: "i1", name: "Cadeira", room: "Sala", estimate: 80, bought: false, situation: "unknown" }] }), false);
+});
+
 test("calcula recorrências sem pular o mês no fim do calendário", () => {
   assert.equal(nextMaintenanceDate("2026-01-31", "Mensal"), "2026-02-28");
   assert.equal(nextMaintenanceDate("2028-01-31", "Mensal"), "2028-02-29");
