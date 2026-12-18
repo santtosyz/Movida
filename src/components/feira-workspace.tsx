@@ -66,7 +66,7 @@ export default function FeiraWorkspace({value,onChange}:Props){
   const offersCount=needed.reduce((sum,item)=>sum+(data.cambuiResults?.[item.id]?.offers.length||0),0);
   return <section className="panel feira-workspace">
     <div className="section-title"><div><p className="eyebrow">COMPRAS DO MÊS</p><h2>Feira da Casa</h2></div><span><ShoppingBasket size={16}/> Comparador</span></div>
-    <p className="muted">Marque os produtos que precisa comprar e consulte o catálogo público do Cambuí. O MOVIDA não realiza compras nem pagamentos.</p>
+    <p className="muted">Marque os produtos que precisa comprar e consulte o catálogo público do Cambuí. A Moriva não realiza compras nem pagamentos.</p>
     <div className="feira-settings">
       <div><label><MapPin size={14}/> CEP de referência</label><input value={data.cep} onChange={e=>update({cep:e.target.value})} maxLength={9} placeholder="45807-000"/></div>
       <div><label><CalendarDays size={14}/> Dia da compra</label><input type="number" min="1" max="31" value={data.purchaseDay} onChange={e=>update({purchaseDay:e.target.value})}/></div>
@@ -111,9 +111,9 @@ export default function FeiraWorkspace({value,onChange}:Props){
     <details className="feira-guide">
       <summary>Sobre a consulta de preços</summary>
       <div className="feira-guide-content">
-        <article><b>Cambuí Supermercados</b><span>O MOVIDA está sendo preparado para consultar o catálogo público do Cambuí. A consulta já usa o catálogo online da unidade Coroa Vermelha. Os preços e o estoque são os publicados pelo Cambuí no momento da consulta.</span><a href="https://www.cambuisupermercados.com.br/" target="_blank" rel="noreferrer">Abrir loja online <ExternalLink size={11}/></a></article>
+        <article><b>Cambuí Supermercados</b><span>A Moriva está sendo preparado para consultar o catálogo público do Cambuí. A consulta já usa o catálogo online da unidade Coroa Vermelha. Os preços e o estoque são os publicados pelo Cambuí no momento da consulta.</span><a href="https://www.cambuisupermercados.com.br/" target="_blank" rel="noreferrer">Abrir loja online <ExternalLink size={11}/></a></article>
       </div>
     </details>
-    <div className="feira-disclaimer"><AlertCircle size={15}/><span>Os preços são os publicados no catálogo online do Cambuí em Coroa Vermelha e podem mudar. O MOVIDA apenas consulta informações e não realiza compras.</span></div>
+    <div className="feira-disclaimer"><AlertCircle size={15}/><span>Os preços são os publicados no catálogo online do Cambuí em Coroa Vermelha e podem mudar. A Moriva apenas consulta informações e não realiza compras.</span></div>
   </section>;
 }
