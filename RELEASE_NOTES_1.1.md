@@ -40,7 +40,8 @@ Esses itens aparecem como próximos passos e não são apresentados como funcion
 
 ## Validação e publicação
 
-- O PR de implementação permanece aberto.
-- A integração na `main` e a publicação em produção dependem de build válido, testes automatizados e verificação manual dos fluxos em dispositivos móveis.
-- Antes de lançamento amplo, testar login/recuperação, sincronização, importação/restauração e acesso entre contas no ambiente real.
+- GitHub Actions concluiu com sucesso os testes unitários, a checagem de TypeScript, a auditoria de dependências e o build de produção no commit final de implementação.
+- O preview da Vercel está `READY` para o commit `dc64ce0078742bcbb7348bf13bf39e2e31acf0b6`.
+- O PR de implementação foi consolidado na branch de preparação da 1.1; o PR de lançamento permanece aberto para integrar esta versão à `main`.
+- Antes de lançamento amplo, fazer validação manual de login/recuperação, sincronização, importação/restauração e fluxos móveis com contas reais.
 - A proteção contra senhas vazadas ainda precisa ser habilitada nas configurações de autenticação do Supabase.
